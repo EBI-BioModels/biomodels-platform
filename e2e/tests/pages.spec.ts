@@ -77,3 +77,17 @@ test('the acknowledgements page says the BioModels teams develop it and credits 
   await expect(body).toContainText(/Previously, BioModels was developed by the\s+Molecular Networks team.*SBML Team/s);
   await expect(page.locator('img[alt="EMBL-EBI logo"], img[alt="SBML logo"]')).toHaveCount(2);
 });
+
+test('an external link shows one arrow, the one served by the app', async ({ page }) => {
+  for (const path of ['', 'acknowledgements']) {
+    await page.goto(path);
+    await waitForFoundation(page);
+    const link = page.locator('a.external', { hasText: 'Earlham Institute' }).first();
+    const style = await link.evaluate((a) => ({
+      image: getComputedStyle(a).backgroundImage,
+      added: getComputedStyle(a, '::after').content,
+    }));
+    expect(style.image).toContain('external_link.gif');
+    expect(style.added).toBe('none');
+  }
+});
