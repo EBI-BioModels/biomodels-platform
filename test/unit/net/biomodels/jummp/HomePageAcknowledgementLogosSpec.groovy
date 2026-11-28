@@ -5,11 +5,12 @@ import grails.test.mixin.web.GroovyPageUnitTestMixin
 import spock.lang.Specification
 import spock.lang.Unroll
 
-/** Renders the Acknowledgements card of the home page, which has no controller behind it. */
+/** Renders the funder logos of the home page card, which has no controller behind it, and of the Acknowledgements page. */
 @TestMixin(GroovyPageUnitTestMixin)
 class HomePageAcknowledgementLogosSpec extends Specification {
     static final List<String> LOGOS =
-        ["EMBL_logo_lo_res_0.jpg", "bbsrc_logo.png", "IMI_logo-small.png", "FP7_logo-small.png"]
+        ["EARLHAM_logo.png", "UFL_LSM_logo.png", "EMBL_logo_lo_res_0.jpg", "bbsrc_logo.png",
+         "IMI_logo-small.png", "FP7_logo-small.png"]
 
     String savedUrl
 
@@ -44,5 +45,21 @@ class HomePageAcknowledgementLogosSpec extends Specification {
         "https://test.biomodels.net"      | null                                  | "https://test.biomodels.net/static-assets"
         new ConfigObject()                | null                                  | "https://www.biomodels.org/static-assets"
         "http://localhost:8080/biomodels" | "https://assets.example.org/assets/"  | "https://assets.example.org/assets"
+    }
+
+    void "the Acknowledgements page takes the host logos from the configured server, Earlham first"() {
+        given:
+        String page = new File("jummp-plugins/jummp-plugin-web-application/grails-app/views/jummp/acknowledgements.gsp")
+            .getText("UTF-8")
+
+        when:
+        String html = applyTemplate(page, [bmStaticAssetsURL: "https://assets.example.org/assets",
+                                           titleCode: "jummp.acknowledgements.biomodels.title"])
+        int earlham = html.indexOf('src="https://assets.example.org/assets/images/EARLHAM_logo.png"')
+        int florida = html.indexOf('src="https://assets.example.org/assets/images/UFL_LSM_logo.png"')
+
+        then:
+        earlham >= 0
+        florida > earlham
     }
 }

@@ -64,9 +64,16 @@ Department of Medicine, University of Florida, Gainesville, USA.
 
 <div class="sponsors-logo">
   <a href="https://www.earlham.ac.uk/" title="Earlham Institute">
-      <img src="${request.contextPath}/images/biomodels/earlham_logo.png"
+      <img src="${bmStaticAssetsURL}/images/EARLHAM_logo.png"
            title="Earlham Institute"
-           alt="Earlham Institute logo" style="vertical-align: middle; width: 240px; max-width: 100%;" /></a>
+           alt="Earlham Institute logo"
+           style="vertical-align: middle; width: 240px; max-width: 80.75%; margin: 36px 24px 36px 0;" /></a>
+  <a href="https://systemsmedicine.pulmonary.medicine.ufl.edu/biomodels/"
+     title="Laboratory for Systems Medicine, University of Florida">
+      <img src="${bmStaticAssetsURL}/images/UFL_LSM_logo.png"
+           title="Laboratory for Systems Medicine, University of Florida"
+           alt="University of Florida Laboratory for Systems Medicine logo"
+           style="vertical-align: middle; width: 300px; max-width: 100%;" /></a>
 </div>
 
 <p>

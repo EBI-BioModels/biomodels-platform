@@ -26,5 +26,7 @@ Without the setting:
   relative path does not work. The value is not checked at startup.
 - The server must keep the same layout below the base URL (`images/`, `icons/`, `GRAPHICS/`, `info/`).
   A trailing slash is ignored.
+- The home page and the Acknowledgements page need `images/EARLHAM_logo.png` and `images/UFL_LSM_logo.png`
+  (names are case-sensitive). Neither is part of the application.
 - Browsers load most assets directly, so the URL must be reachable by users, and it must use `https` when
   the application does.
