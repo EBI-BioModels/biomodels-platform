@@ -35,6 +35,9 @@ import org.codehaus.groovy.grails.plugins.support.aware.GrailsConfigurationAware
  * @author <a href="mailto:tung.nguyen@ebi.ac.uk">Tung Nguyen</a>
  */
 class CommonController implements GrailsConfigurationAware {
+    /** Domains of the BioModels deployments, which serve their own static assets. */
+    static final List<String> OWN_DOMAINS = ["biomodels.org", "biomodels.net", "dmscambs.co.uk"]
+
     static String bmStaticAssetsURL
     static String layout
     static String serverURL
@@ -59,26 +62,18 @@ class CommonController implements GrailsConfigurationAware {
         PUBLIC_FTP = co.jummp.model.ftp.location
 
         if (serverURL.contains("wwwdev.ebi.ac.uk/biomodels")) {
-            bmStaticAssetsURL = "${BioModels.BM_DEV_ROOT_URL}/static-assets"
             deployTarget = "dev"
             PUBLIC_FTP = BioModels.DEV_PUBLIC_FTP
         } else if (Environment.current == Environment.PRODUCTION && serverURL.contains("www.ebi.ac.uk/biomodels")) {
-            bmStaticAssetsURL = "${BioModels.BM_ROOT_URL}/static-assets"
             deployTarget = "prod"
             PUBLIC_FTP = BioModels.PROD_PUBLIC_FTP
-        } else if (serverURL.contains("biomodels.org") ||
-                serverURL.contains("biomodels.net") ||
-                serverURL.contains("dmscambs.co.uk")) {
+        } else if (OWN_DOMAINS.any { serverURL.contains(it) }) {
             // Presumably, biomodels.org and biomodels.net will be the official addresses after the migration
             // Before switching to these domains, we use dmscambs.co.uk temporarily
             deployTarget = "prod"
-            // the following properties must be updated
-            bmStaticAssetsURL = "$serverURL/static-assets"
             // PUBLIC_FTP comes from jummp.model.ftp.location for this deployment
-        } else {
-            // local or dev target
-            bmStaticAssetsURL = "${BioModels.BM_DEV_ROOT_URL}/static-assets"
         }
+        bmStaticAssetsURL = resolveStaticAssetsURL(co.jummp.web.staticAssets.server, serverURL)
         PUBLIC_FTP_REPO = PUBLIC_FTP ? WSF.addPath(new URI(PUBLIC_FTP), "repository").toString() : ""
         theme = grailsApplication.config.jummp.branding.style
         if (!theme) theme = "default"
@@ -92,6 +87,23 @@ class CommonController implements GrailsConfigurationAware {
             "PUBLIC_FTP": PUBLIC_FTP,
             "PUBLIC_FTP_REPO": PUBLIC_FTP_REPO
         ]
+    }
+
+    /**
+     * Works out where static assets (logos, icons, documents) are served from.
+     *
+     * @param configured the setting jummp.web.staticAssets.server, empty when it is not set
+     * @param serverURL the address of this application, empty when jummp.server.url is not set
+     * @return the base URL without a trailing slash
+     */
+    static String resolveStaticAssetsURL(def configured, def serverURL) {
+        String url = configured ? configured.toString().trim().replaceAll('/+$', '') : ""
+        if (url) {
+            return url
+        }
+        String server = serverURL ? serverURL.toString() : ""
+        String root = OWN_DOMAINS.any { server.contains(it) } ? server : BioModels.BM_ROOT_URL
+        "${root.replaceAll('/+$', '')}/static-assets"
     }
 
     protected handleRestApi(final Map resultMap) {
