@@ -39,20 +39,22 @@
         .sponsors-logo a {
             border-bottom: none;
         }
+
+        /* logos of past funders, kept smaller than those of the current funders */
+        .small-logos {
+            margin-bottom: 1rem;
+        }
+
+        .small-logos img {
+            height: 56px;
+            margin-right: 24px;
+            vertical-align: middle;
+        }
     </style>
 </head>
 <body>
 
 <h2>Acknowledgements</h2>
-
-<p>BioModels is now developed and maintained by the BioModels developers and curators teams.
-Previously, BioModels was developed by the <a href="https://www.ebi.ac.uk/about/people/henning-hermjakob" title="Molecular Networks team">Molecular Networks team</a> (<a href="//www.ebi.ac.uk/" title="European Bioinformatics Institute">EMBL-EBI</a>, UK) and the <a href="http://www.sbml.org/" title="Systems Biology Markup Language (SBML)" class="external">SBML Team</a> (<a href="//www.caltech.edu/" title="California Institute of Technology">Caltech</a>, USA).</p>
-
-<div class="sponsors-logo">
-  <a href="//www.ebi.ac.uk/" title="EMBL - European Bioinformatics Institute (EBI)"><img border="0" title="EMBL-EBI" alt="EMBL-EBI logo" src="${bmStaticAssetsURL}/images/EMBL_EBI_logo-small.png" style="vertical-align:middle;" /></a>
-  <a href="http://sbml.org/" title="SBML" style="padding-left:60px;"><img border="0" title="SBML" alt="SBML logo" src="${bmStaticAssetsURL}/icons/SBML.png" style="vertical-align:middle;" /></a>
-</div>
-
 
 <h3 class="underline">BioModels funders</h3>
 
@@ -76,6 +78,8 @@ Department of Medicine, University of Florida, Gainesville, USA.
            style="vertical-align: middle; width: 300px; max-width: 100%;" /></a>
 </div>
 
+<h3 class="underline">Past funders</h3>
+
 <p>
   Previously, BioModels was hosted by EMBL-EBI and supported by the <a href="//www.embl.org/" class="external">European Molecular Biology Laboratory</a>,
 the <a href="http://www.bbsrc.ac.uk/" class="external">Biotechnology and Biological Sciences Research Council</a> (Multimod, BB/N019482/1) and
@@ -83,33 +87,35 @@ the <a href="//www.imi.europa.eu/" title="Innovative Medicines Initiative (IMI)"
     (<a href="http://transqst.org/" title="This project has received funding from the Innovative Medicines Initiative 2 Joint Undertaking under grant agreement No 116030. This Joint Undertaking receives support from the European Union’s Horizon 2020 research and innovation programme and EFPIA.">TransQST, 116030</a>).
 </p>
 
-<div class="sponsors-logo">
+<div class="sponsors-logo small-logos">
   <a href="//www.embl.org/"
      title="European Molecular Biology Laboratory (EMBL)">
       <img src="${bmStaticAssetsURL}/images/embl_logo.png"
            title="European Molecular Biology Laboratory (EMBL)"
-           alt="EMBL logo" style="vertical-align: middle;" /></a>
+           alt="EMBL logo" /></a>
   <a href="//www.bbsrc.ac.uk/"
      title="Biotechnology and Biological Sciences Research Council (BBSRC)">
       <img src="${bmStaticAssetsURL}/images/bbsrc_logo.png"
            title="Biotechnology and Biological Sciences Research Council (BBSRC)"
-           alt="BBSRC logo" style="padding-left:60px; vertical-align: middle;" /></a>
+           alt="BBSRC logo" /></a>
   <a href="//www.imi.europa.eu/"
      title="Innovative Medicines Initiative (IMI)">
       <img src="${bmStaticAssetsURL}/images/IMI_logo-small.png"
            title="Innovative Medicines Initiative (IMI)"
-           alt="IMI logo" style="padding-left:60px; vertical-align: middle;" /></a>
+           alt="IMI logo" /></a>
   <a href="//cordis.europa.eu/fp7/"
      title="Seventh Framework Programme (FP7)">
       <img src="${bmStaticAssetsURL}/images/FP7_logo-small.png"
            title="Seventh Framework Programme (FP7)"
-           alt="FP7 logo" style="padding-left:60px; vertical-align: middle;" /></a>
+           alt="FP7 logo" /></a>
+  <a href="http://sbml.org/" title="SBML">
+      <img src="${bmStaticAssetsURL}/icons/SBML.png"
+           title="SBML"
+           alt="SBML logo" /></a>
 </div>
 
-<h4>Former funders</h4>
-
 <p>
-  BioModels also benefited from the help of the <a href="//www.imi.europa.eu/" title="Innovative Medicines Initiative (IMI)">Innovative Medicines Initiative</a> (<a href="http://www.ddmore.eu/" title="Drug Disease Model Resources (DDMoRe)">DDMoRe</a>), the <a href="//cordis.europa.eu/fp7/" title="Seventh Framework Programme (FP7)">Seventh Framework Programme</a> (<a href="http://agedbrainsysbio.eu/" title="AgedBrainSYSBIO: Systems biology of pathways involved in brain ageing">AgedBrainSYSBIO</a>, <a href="http://community.isbe.eu/" title="Infrastructure for Systems Biology – Europe' (ISBE)">ISBE</a>), the <a href="http://www.nigms.nih.gov/" class="external">National Institute of General Medical Sciences</a> (USA), the <a href="http://www.sys-bio.org/" class="external">Sauro Lab</a> (University of Washington, USA), the <a href="http://sbi.jp/" class="external">Systems Biology Institute</a> (Tokyo, JP), and from funds of the <a href="http://www.darpa.mil/" class="external">DARPA</a> (USA).
+  BioModels also benefited from the help of the <a href="//www.imi.europa.eu/" title="Innovative Medicines Initiative (IMI)">Innovative Medicines Initiative</a> (<a href="https://www.ddmore.foundation/" title="Drug Disease Model Resources (DDMoRe)">DDMoRe</a>), the <a href="//cordis.europa.eu/fp7/" title="Seventh Framework Programme (FP7)">Seventh Framework Programme</a> (<a href="http://agedbrainsysbio.eu/" title="AgedBrainSYSBIO: Systems biology of pathways involved in brain ageing">AgedBrainSYSBIO</a>, <a href="http://community.isbe.eu/" title="Infrastructure for Systems Biology – Europe' (ISBE)">ISBE</a>), the <a href="http://www.nigms.nih.gov/" class="external">National Institute of General Medical Sciences</a> (USA), the <a href="http://www.sys-bio.org/" class="external">Sauro Lab</a> (University of Washington, USA), the <a href="http://sbi.jp/" class="external">Systems Biology Institute</a> (Tokyo, JP), and from funds of the <a href="http://www.darpa.mil/" class="external">DARPA</a> (USA).
 </p>
 
 

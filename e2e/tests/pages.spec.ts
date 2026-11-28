@@ -26,23 +26,20 @@ for (const [name, path, title] of PAGES) {
   });
 }
 
-test('the acknowledgements card and page name Earlham and the Laboratory for Systems Medicine, with the Earlham and Florida logos first', async ({ page }) => {
+test('the acknowledgements card and page name Earlham and the Laboratory for Systems Medicine, with the Earlham and Florida logos', async ({ page }) => {
   const wording = /funded and hosted by the\s+Earlham Institute.*Laboratory for\s+Systems Medicine/s;
   for (const [path, area] of [['', '#acknowledgements'], ['acknowledgements', 'body']] as const) {
     await page.goto(path);
     await waitForFoundation(page);
     const scope = page.locator(area).first();
     await expect(scope).toContainText(wording);
-    await expect(scope).toContainText(/Previously, BioModels was hosted by EMBL-EBI/);
     const logo = scope.locator('img[alt="Earlham Institute logo"]');
     await expect(logo).toBeVisible();
     const floridaAlt = 'University of Florida Laboratory for Systems Medicine logo';
     const florida = scope.locator(`img[alt="${floridaAlt}"]`);
-    // The current hosts' logos come before the earlier funders' logos.
-    const order = await scope
-      .locator(`img[alt="Earlham Institute logo"], img[alt="${floridaAlt}"], img[alt="EMBL logo"]`)
+    const order = await scope.locator(`img[alt="Earlham Institute logo"], img[alt="${floridaAlt}"]`)
       .evaluateAll((els) => els.map((e) => e.getAttribute('alt')));
-    expect(order).toEqual(['Earlham Institute logo', floridaAlt, 'EMBL logo']);
+    expect(order).toEqual(['Earlham Institute logo', floridaAlt]);
     await expect(logo.locator('xpath=ancestor::a[1]')).toHaveAttribute('href', 'https://www.earlham.ac.uk/');
     await expect(florida.locator('xpath=ancestor::a[1]'))
       .toHaveAttribute('href', 'https://systemsmedicine.pulmonary.medicine.ufl.edu/biomodels/');
@@ -68,14 +65,39 @@ test('the acknowledgements card and page name Earlham and the Laboratory for Sys
   }
 });
 
-test('the acknowledgements page says the BioModels teams develop it and credits the EBI-era teams as previous developers', async ({ page }) => {
+test('past funders are off the home page card and shown small on the acknowledgements page', async ({ page }) => {
+  const past = 'img[alt="EMBL logo"], img[alt="BBSRC logo"], img[alt="IMI logo"], img[alt="FP7 logo"], ' +
+    'img[alt="SBML logo"]';
+  await page.goto('');
+  await waitForFoundation(page);
+  await expect(page.locator('#acknowledgements img')).toHaveCount(2);
+  await expect(page.locator('#acknowledgements')).not.toContainText('Previously');
+
   await page.goto('acknowledgements');
   await waitForFoundation(page);
-  const body = page.locator('body');
-  await expect(body).toContainText('BioModels is now developed and maintained by the BioModels developers and curators teams.');
-  // The EBI-era teams stay, but as the previous developers.
-  await expect(body).toContainText(/Previously, BioModels was developed by the\s+Molecular Networks team.*SBML Team/s);
-  await expect(page.locator('img[alt="EMBL-EBI logo"], img[alt="SBML logo"]')).toHaveCount(2);
+  await expect(page.getByRole('heading', { name: 'Past funders' })).toBeVisible();
+  await expect(page.locator('body')).toContainText(/Previously, BioModels was hosted by EMBL-EBI/);
+  const logos = page.locator(past);
+  await expect(logos).toHaveCount(5);
+  for (const logo of await logos.all()) {
+    await expect.poll(() => logo.evaluate((e: HTMLImageElement) => e.naturalWidth)).toBeGreaterThan(0);
+    expect((await logo.boundingBox())!.height).toBeLessThanOrEqual(56);
+  }
+});
+
+test('the acknowledgements page lists the current funders, then the past ones, and no developers section', async ({ page }) => {
+  await page.goto('acknowledgements');
+  await waitForFoundation(page);
+  const headings = await page.getByRole('heading', { name: /^(BioModels (funders|developers)|Past funders)$/ })
+    .allTextContents();
+  expect(headings).toEqual(['BioModels funders', 'Past funders']);
+  await expect(page.locator('body')).not.toContainText('BioModels is now developed and maintained');
+  await expect(page.locator('img[alt="EMBL-EBI logo"]')).toHaveCount(0);
+  const order = await page.locator('img[alt$="Laboratory for Systems Medicine logo"], ' +
+    'img[alt="Earlham Institute logo"], img[alt="SBML logo"]')
+    .evaluateAll((els) => els.map((e) => e.getAttribute('alt')));
+  expect(order).toEqual(['Earlham Institute logo', 'University of Florida Laboratory for Systems Medicine logo',
+    'SBML logo']);
 });
 
 test('an external link shows one arrow, the one served by the app', async ({ page }) => {
