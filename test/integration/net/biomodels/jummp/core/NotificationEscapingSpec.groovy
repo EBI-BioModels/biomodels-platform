@@ -259,6 +259,20 @@ class NotificationEscapingSpec extends IntegrationSpec {
                     ["MODEL FILES: Added file " + "a" * 1000]]
     }
 
+    void "shortening a value does not cut an emoji in half"() {
+        when:
+        notificationService.feedback2Admin([star: 1, email: "visitor@example.com",
+                comment: prefix + "\uD83D\uDE00" * 600, user: User.findByUsername("testuser")])
+        String body = Notification.findByNotificationType(NT.FEEDBACK_ARRIVED).body
+
+        then: "the character before the ellipsis is the second half of an emoji"
+        body.length() <= 1024
+        body.endsWith("\uDE00\u2026")
+
+        where: "one of the two prefixes puts the limit in the middle of an emoji"
+        prefix << ["", "a"]
+    }
+
     void "the notification page shows a stored unsafe notification without running it"() {
         given: "a notification stored before values were escaped"
         User admin = User.findByUsername("admin")

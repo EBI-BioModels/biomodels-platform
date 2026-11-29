@@ -130,7 +130,7 @@ class NotificationService implements InitializingBean {
         while (true) {
             String[] values = new String[params.length]
             params.eachWithIndex { String param, int i ->
-                values[i] = lengths[i] < (param?.length() ?: 0) ? param.substring(0, lengths[i]) + "\u2026" : param
+                values[i] = lengths[i] < (param?.length() ?: 0) ? shorten(param, lengths[i]) : param
             }
             lineParams.each { Integer i, List<String> lines -> values[i] = joinLines(lines, shown[i]) }
             String body = messageSource.getMessage(code, escapeParams(values, safeParams), null)
@@ -153,6 +153,13 @@ class NotificationService implements InitializingBean {
                 return body
             }
         }
+    }
+
+    /** Cuts a value to at most {@code length} characters, which must be at least one, and marks the cut. */
+    private static String shorten(final String value, final int length) {
+        // a character outside the basic plane, such as an emoji, takes two places and must not be cut in half
+        int end = Character.isHighSurrogate(value.charAt(length - 1)) ? length - 1 : length
+        value.substring(0, end) + "\u2026"
     }
 
     private String joinLines(final List<String> lines, final int shown) {
