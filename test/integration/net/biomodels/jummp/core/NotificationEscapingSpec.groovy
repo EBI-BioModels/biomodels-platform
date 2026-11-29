@@ -14,6 +14,7 @@ import net.biomodels.jummp.webapp.JummpController
 import net.biomodels.jummp.webapp.Notification
 import net.biomodels.jummp.webapp.NotificationType as NT
 import net.biomodels.jummp.webapp.NotificationUser as NU
+import org.springframework.security.core.context.SecurityContextHolder
 import spock.lang.Timeout
 
 /**
@@ -32,6 +33,8 @@ class NotificationEscapingSpec extends IntegrationSpec {
     private final List<Map> sent = []
 
     void setup() {
+        // another spec may leave its login behind, and these tests expect none
+        SecurityContextHolder.clearContext()
         new JummpIntegrationTest().createUserAndRoles()
         sessionFactory.currentSession.flush()
         originalMailingService = notificationService.mailingService
