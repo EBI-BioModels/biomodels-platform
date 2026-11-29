@@ -85,7 +85,7 @@ class NotificationService implements InitializingBean {
     }
 
     private String wrapInHtmlTemplate(String content) {
-        mailingService.wrapHtml(content, [showMaintainer: true])
+        mailingService.wrapHtml(content)
     }
 
     /**

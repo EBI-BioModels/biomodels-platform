@@ -294,7 +294,7 @@ further support"""
       <a href="${BioModels.BM_ROOT_URL}" style="color:#0F5CB1;">BioModels</a>,
       a repository of mathematical models of biological processes.
       This is an automatically generated email &mdash; replies are not monitored."""
-        String BODY = mailingService.wrapHtml(INNER, [footerNote: FOOTER_NOTE, showMaintainer: true])
+        String BODY = mailingService.wrapHtml(INNER, [footerNote: FOOTER_NOTE])
         userService.sendEmail(USER, BODY, SUBJECT)
     }
 
@@ -315,7 +315,7 @@ further support"""
       <a href="${BioModels.BM_ROOT_URL}" style="color:#0F5CB1;">BioModels</a>,
       a repository of mathematical models of biological processes.
       This is an automatically generated email &mdash; replies are not monitored."""
-        final String BODY = mailingService.wrapHtml(INNER, [footerNote: FOOTER_NOTE, showMaintainer: true])
+        final String BODY = mailingService.wrapHtml(INNER, [footerNote: FOOTER_NOTE])
         final String SUBJECT = "[BioModels] Your Verification Code"
         userService.sendEmail(toEmail, BODY, SUBJECT)
     }

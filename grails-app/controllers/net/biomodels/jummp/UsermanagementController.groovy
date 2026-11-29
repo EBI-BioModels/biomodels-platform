@@ -561,7 +561,7 @@ further instructions"""
       <p style="margin:0 0 16px;">If you did not request this change, please contact us asap.</p>
       <p style="margin:0 0 16px;">Thank you for your cooperation.</p>
       <p style="margin:0 0 16px;">Kind regards,<br/>The BioModels Team</p>"""
-            userService.sendEmail(USER, mailingService.wrapHtml(INNER, [showMaintainer: true]), SUBJECT)
+            userService.sendEmail(USER, mailingService.wrapHtml(INNER), SUBJECT)
         }
     }
 
@@ -576,7 +576,7 @@ further instructions"""
       <p style="margin:0 0 16px;">Open <a href="${link}" style="color:#0F5CB1;">this link</a> to change your password.</p>
       <p style="margin:0 0 16px;">Thank you for your cooperation.</p>
       <p style="margin:0 0 16px;">Best regards,<br/>The BioModels Team</p>"""
-            userService.sendEmail(USER, mailingService.wrapHtml(INNER, [showMaintainer: true]), SUBJECT)
+            userService.sendEmail(USER, mailingService.wrapHtml(INNER), SUBJECT)
         }
     }
 
