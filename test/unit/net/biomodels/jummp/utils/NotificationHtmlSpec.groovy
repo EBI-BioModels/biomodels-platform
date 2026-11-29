@@ -1,6 +1,7 @@
 package net.biomodels.jummp.utils
 
 import spock.lang.Specification
+import spock.lang.Timeout
 import spock.lang.Unroll
 
 /**
@@ -77,12 +78,19 @@ class NotificationHtmlSpec extends Specification {
          'href="mailto:contact@biomodels.org"', 'rel="noopener noreferrer"'].every { cleaned.contains(it) }
     }
 
+    void "bold and italic text and the end of a link are kept"() {
+        expect:
+        NotificationHtml.sanitise('<a href="https://example.org"><b>one</b> <i>two</i></a>') ==
+                '<a href="https://example.org" target="_blank" rel="noopener noreferrer"><b>one</b> <i>two</i></a>'
+    }
+
     void "escaped text stays text after cleaning"() {
         expect:
         NotificationHtml.sanitise("<p>&lt;script&gt;</p>") == "<p>&lt;script&gt;</p>"
     }
 
-    void "a very long and a malformed body are cleaned without failing"() {
+    @Timeout(10)
+    void "a very long and a malformed body are cleaned quickly"() {
         expect:
         NotificationHtml.sanitise('<a' + ' x="y"' * 100000 + '>')
         NotificationHtml.sanitise('<a ' * 100000)

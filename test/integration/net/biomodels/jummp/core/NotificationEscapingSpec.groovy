@@ -3,6 +3,7 @@ package net.biomodels.jummp.core
 import grails.test.spock.IntegrationSpec
 import net.biomodels.jummp.core.model.ModelFormatTransportCommand as MFTC
 import net.biomodels.jummp.core.model.ModelTransportCommand as MTC
+import net.biomodels.jummp.core.model.PublicationLinkProviderTransportCommand as PLPTC
 import net.biomodels.jummp.core.model.PublicationTransportCommand as PTC
 import net.biomodels.jummp.core.model.RevisionTransportCommand as RTC
 import net.biomodels.jummp.model.Model
@@ -101,7 +102,8 @@ class NotificationEscapingSpec extends IntegrationSpec {
         submitter.person.userRealName = ATTACK
         MTC model = new MTC(id: 1L, name: ATTACK, submissionId: "MODEL1",
                 format: new MFTC(identifier: "SBML", name: "SBML", formatVersion: "L3V1"),
-                publication: new PTC(title: ATTACK, synopsis: ATTACK))
+                publication: new PTC(title: ATTACK, synopsis: ATTACK, link: ATTACK,
+                        linkProvider: new PLPTC(linkType: "DOI")))
 
         when:
         notificationService.modelCreated([model: model, user: submitter,
@@ -112,6 +114,7 @@ class NotificationEscapingSpec extends IntegrationSpec {
         sent.every { !it.html.contains("<img") && it.html.contains("&lt;img") }
         and: "the markup that the message itself builds is kept"
         sent.first().html.contains("<br/>Title:<br/>&emsp;&lt;img")
+        sent.first().html.contains("DOI:<br/>&emsp;&lt;img")
         sent.last().html.contains("<strong>Model ToolBox</strong>")
     }
 
@@ -124,10 +127,17 @@ class NotificationEscapingSpec extends IntegrationSpec {
         when:
         notificationService.modelSubmitForPublication([revision: revision, user: submitter, perms: []])
 
+        List<Map> toCurators = sent.findAll {
+            it.to == (notificationService.grailsApplication.config.jummp.model.curators.mailinglist as String)
+        }
+        List<Map> toSubmitter = sent.findAll { it.to == submitter.email }
+
         then: "the reminder has a logo of its own, so only the injected image must be absent"
-        !sent.isEmpty()
         sent.every { !it.html.contains("<img src=x") }
-        sent.any { it.subject != sent.first().subject && it.html.contains("&lt;img") }
+        toCurators.size() == 1
+        toCurators.first().html.contains("&lt;img")
+        toSubmitter.size() == 1
+        toSubmitter.first().html.contains("&lt;img")
         sent.any { it.html.contains("&lt;img") && it.html.contains("<br/><br/>Thank you for your collaboration.") }
     }
 
@@ -273,9 +283,35 @@ class NotificationEscapingSpec extends IntegrationSpec {
         prefix << ["", "a"]
     }
 
+    void "the deletion, access and export notifications show user values as text"() {
+        given:
+        MTC model = new MTC(name: ATTACK, submissionId: "MODEL1")
+        Map body = [model: model, user: User.findByUsername("testuser"), grantedTo: User.findByUsername("curator"),
+                perms: []]
+
+        when:
+        send(notificationService, body)
+
+        then:
+        !sent.isEmpty()
+        sent.every { !it.html.contains("<img") && it.html.contains("&lt;img") }
+
+        where:
+        send << [
+                { service, Map data -> service.modelDelete(data) },
+                { service, Map data -> service.modelReadAccessGranted(data) },
+                { service, Map data -> service.modelWriteAccessGranted(data) },
+                { service, Map data -> service.notifyOmicsdiExportPending('<img src=x onerror="alert(1)">') }
+        ]
+    }
+
     void "the notification page shows a stored unsafe notification without running it"() {
         given: "a notification stored before values were escaped"
         User admin = User.findByUsername("admin")
+        [admin, User.findByUsername("testuser")].each { User user ->
+            user.person.userRealName = ATTACK
+            user.person.save(flush: true, failOnError: true)
+        }
         Notification notification = new Notification(title: "Title ${ATTACK}".toString(),
                 body: """<p>Dear USER_REALNAME,</p><p><a href="https://www.biomodels.org/user" target="_blank">profile</a>
                     <a href="javascript:alert(2)">bad</a></p>${ATTACK}<script>alert(3)</script>""".toString(),
@@ -296,6 +332,8 @@ class NotificationEscapingSpec extends IntegrationSpec {
         !html.contains("<script")
         !html.contains('href="javascript')
         html.contains('href="https://www.biomodels.org/user"')
-        html.contains("<p>Dear ")
+        html.contains("<p>Dear &lt;img")
+        and: "the sender's name is text too"
+        html.contains("<td>&lt;img")
     }
 }
