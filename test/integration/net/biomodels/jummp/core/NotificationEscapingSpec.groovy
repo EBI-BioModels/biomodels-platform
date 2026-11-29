@@ -171,6 +171,33 @@ class NotificationEscapingSpec extends IntegrationSpec {
         sent.first().html.contains("<p>Dear &lt;img")
     }
 
+    void "a body that only just fits is delivered to every recipient, whatever the length of their names"() {
+        given:
+        List<User> recipients = ["admin", "curator"].collect { String username ->
+            User user = User.findByUsername(username)
+            user.person.userRealName = "Alexandra O'Brien-Montgomery of ${username}".toString()
+            user.person.save(flush: true, failOnError: true)
+            user
+        }
+        String body = "<p>Dear USER_REALNAME</p>".padRight(1024, "x")
+        Notification notification = new Notification(title: "[BioModels] A title", body: body,
+                notificationType: NT.PUBLISH, sender: User.findByUsername("testuser"), dateCreated: new Date())
+
+        when:
+        notificationService.sendNotification(null, notification, recipients as Set)
+        sessionFactory.currentSession.flush()
+        sessionFactory.currentSession.clear()
+
+        then: "both are told, and each email carries its own recipient's name"
+        Notification stored = Notification.get(notification.id)
+        stored.body == body
+        NU.countByNotification(stored) == 2
+        sent.size() == 2
+        ["admin", "curator"].every { String username ->
+            sent.count { it.html.contains("O&apos;Brien-Montgomery of ${username}</p>".toString()) } == 1
+        }
+    }
+
     void "the notification page shows a stored unsafe notification without running it"() {
         given: "a notification stored before values were escaped"
         User admin = User.findByUsername("admin")

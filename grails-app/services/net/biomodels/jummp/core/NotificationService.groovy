@@ -223,17 +223,16 @@ caused by ${ntp?.errors?.toString()}""")
     }
 
     void sendNotificationToUser(User user, Notification notification) {
-        final updatedNotifyBody = notification.body.replace("USER_REALNAME",
-                NotificationHtml.escape(user.person.userRealName))
-        notification.body = updatedNotifyBody
+        // The stored body keeps the placeholder, which the notification page replaces for each viewer. Putting the name
+        // into the saved notification could make it longer than the column, and every delivery would be rolled back.
+        final String emailBody = notification.body.replace("USER_REALNAME",
+                NotificationHtml.escape(user.person.userRealName ?: user.username))
         NTPs pref = getPreference(user, notification.notificationType)
         if (pref.sendMail) {
             final String emailFrom = grailsApplication.config.jummp.security.registration.email.sender
             final String emailTo = user.email
-            String emailSubject = notification.title
-            String emailBody = notification.body
             try {
-                sendConfirmationOrNotificationEmail(emailFrom, emailTo, emailSubject, emailBody)
+                sendConfirmationOrNotificationEmail(emailFrom, emailTo, notification.title, emailBody)
             } catch (Exception e) {
                 logger.warn("Skipped notification email to ${emailTo}: ${e.message}")
             }
@@ -250,13 +249,7 @@ caused by ${ntp?.errors?.toString()}""")
         if (!notification.save(flush: true)) {
             logger.error("Notification $notification for users $watchers was not persisted due to ${notification.errors.inspect()}")
         } else {
-            final String originalNotifyBody = notification.body
-            watchers.each {
-                sendNotificationToUser(it, notification)
-                // After sending a notification to the user {it} (i.e., the dear USER_REALNAME has been replaced accordingly,
-                // the body has to be recovered for the next receipt.
-                notification.body = originalNotifyBody
-            }
+            watchers.each { sendNotificationToUser(it, notification) }
         }
     }
 
