@@ -34,6 +34,7 @@
 
 package net.biomodels.jummp.core.model
 
+import groovy.xml.XmlUtil
 import grails.validation.Validateable
 import groovy.util.slurpersupport.GPathResult
 import net.biomodels.jummp.core.user.PersonTransportCommand
@@ -142,15 +143,15 @@ class PublicationTransportCommand implements Serializable {
         String linkTypeLabel = linkProvider ? linkProvider.linkType : ""
         if (linkTypeLabel) {
             returnedText.append("${linkTypeLabel}:<br/>&emsp;")
-            returnedText.append(link)
+            returnedText.append(XmlUtil.escapeXml(link ?: ""))
         }
         if (title) {
             returnedText.append("<br/>Title:<br/>&emsp;")
-            returnedText.append(title)
+            returnedText.append(XmlUtil.escapeXml(title))
         }
         if (synopsis) {
             returnedText.append("<br/>Abstract:<br/>&emsp;")
-            returnedText.append(synopsis)
+            returnedText.append(XmlUtil.escapeXml(synopsis))
         }
         returnedText.toString()
     }

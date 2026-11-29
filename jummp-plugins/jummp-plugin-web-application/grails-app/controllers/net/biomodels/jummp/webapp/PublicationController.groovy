@@ -201,8 +201,10 @@ class PublicationController implements GrailsConfigurationAware {
     }
 
     private HashSet<String> inferChangesMadeOnModelPublicationDetails(Map result) {
-        HashSet<String> changesMade = params.list("changesMade[]").toSet()
-        if (!changesMade) { changesMade = new HashSet<>() }
+        // ParameterFilters html-encodes a parameter that holds one value, so a single change has to be decoded
+        def sent = params["changesMade[]"]
+        List<String> changes = sent instanceof String ? [sent.decodeHTML() as String] : params.list("changesMade[]")
+        HashSet<String> changesMade = changes.toSet()
         if (params.boolean("isUpdate")) {
             String modelId = params.modelId.decodeHTML()
             PubTC pubTC = publicationService.findPublicationOfModel(modelId)

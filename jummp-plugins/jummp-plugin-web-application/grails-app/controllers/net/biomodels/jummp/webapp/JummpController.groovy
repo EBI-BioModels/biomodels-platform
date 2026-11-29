@@ -165,7 +165,8 @@ class JummpController extends CommonController {
         if (params.star) {
             byte star = params.byte("star")
             String email = params.email.decodeHTML()
-            String comment = params.comment
+            // the input filter has HTML encoded it; keep what was typed, it is escaped where it is shown
+            String comment = params.comment?.decodeHTML()
             if (star < 1 && star > 5) {
                 render([status: '500', message: "Please rate between 1 and 5 stars."] as JSON)
             } else {

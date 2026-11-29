@@ -40,39 +40,8 @@
             	<g:if test="${partial && notifications.size() == 10}">
             		<p>You are viewing your ten most recent notifications. To access the complete list, <a href="${createLink(action: "list", params: [all: true])}">click here</a></p>
             	</g:if>
-    			<table>
-            	<thead>
-    	    		<th>Sender</th>
-    	    		<th>Title</th>
-    	    		<th>Sent</th>
-    	    		</thead>
-    	    		<tbody>
-    	    		<g:each status="i" in="${notifications}" var="msg">
-                		<tr id='msgtitle-${msg.notification.id}' class="titleRow ${ (i % 2) == 0 ? 'even' : 'odd'}">
-                			<td>${msg.notification.sender.person.userRealName}</td>
-                			<g:if test="${msg.notificationSeen}">
-                				<td class="msgTitle" data-msgid="${msg.notification.id}" data-seen='${msg.notificationSeen}'>
-                			</g:if>
-                			<g:else>
-                				<td class="msgTitle unseenNotification" data-msgid="${msg.notification.id}" data-seen='${msg.notificationSeen}'>
-                			</g:else>
-               					${msg.notification.title}
-               				</td>
-               				<td>${msg.notification.dateCreated}</td>
-               				<tr id='msgbody-${msg.notification.id}' style="display: none;" class="msgbody ${ (i % 2) == 0 ? 'even' : 'odd'}">
-                				<td colspan="3">
-                					<%-- Notification.body is shared by every recipient and is persisted before
-                					     NotificationService's per-user substitution runs (that only patches an
-                					     in-memory copy for the outgoing email), so the raw body still has the
-                					     literal "USER_REALNAME" placeholder - substitute it here with the name
-                					     of the user actually viewing their own notification list. --%>
-                					${raw(msg.notification.body.replace('USER_REALNAME', msg.user.person.userRealName ?: msg.user.username))}
-                				</td>
-                			</tr>
-                		</tr>
-                	</g:each>
-              </tbody>
-            </table>
+    			<g:render template="/notification/messages" plugin="jummp-plugin-web-application"
+    			          model="[notifications: notifications]"/>
             </g:if>
             <g:else>
                	You have received no notifications.

@@ -18,6 +18,22 @@ class PublicationControllerRenderSpec extends Specification {
         mockCodec(org.codehaus.groovy.grails.plugins.codecs.HTMLCodec)
     }
 
+    void "a change is kept as it was written, whether it comes alone or with others"() {
+        given: "the parameter as it reaches the controller: html-encoded only when it holds one value"
+        if (sent != null) {
+            params["changesMade[]"] = sent
+        }
+
+        expect:
+        controller.inferChangesMadeOnModelPublicationDetails([:]) == changes as Set
+
+        where:
+        sent                                  | changes
+        "MODEL FILES: Added file a&amp;b.xml" | ["MODEL FILES: Added file a&b.xml"]
+        ["a&b.xml", "c<d>.xml"] as String[]   | ["a&b.xml", "c<d>.xml"]
+        null                                  | []
+    }
+
     void "the summary says that there is no publication when the page sends #description"() {
         given:
         controller.publicationService = [assembleAuthors: { def tc, def authors -> throw new AssertionError("Not asked") }]

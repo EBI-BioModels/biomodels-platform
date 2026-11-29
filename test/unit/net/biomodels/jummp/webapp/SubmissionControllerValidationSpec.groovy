@@ -51,6 +51,24 @@ class SubmissionControllerValidationSpec extends Specification {
         new RFTC(path: file.path, mainFile: true)
     }
 
+    // ------------------------------------------------------------------------ the list of changes
+
+    void "a change is passed on as it was written, whether it comes alone or with others"() {
+        given: "the parameter as it reaches the action: html-encoded only when it holds one value"
+        params["changesMade[]"] = sent
+
+        when:
+        controller.checkCurrentValidation()
+
+        then:
+        (response.json.changesMade as Set) == (changes + "MODEL PUBLICATION: Removed the publication details.") as Set
+
+        where:
+        sent                                  | changes
+        "MODEL FILES: Added file a&amp;b.xml" | ["MODEL FILES: Added file a&b.xml"]
+        ["a&b.xml", "c<d>.xml"] as String[]   | ["a&b.xml", "c<d>.xml"]
+    }
+
     // ------------------------------------------------------------------------ doValidateUploadedFiles
 
     void "the files are valid when each one exists and has content"() {
