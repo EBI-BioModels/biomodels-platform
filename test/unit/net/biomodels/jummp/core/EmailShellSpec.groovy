@@ -34,6 +34,11 @@ class EmailShellSpec extends Specification {
         images[1].contains('width="200"')
     }
 
+    void "a logo keeps its proportions when the screen is narrower than it"() {
+        expect:
+        renderShell().findAll(/(?s)<img\s[^>]*>/).every { it.contains("max-width:100%;height:auto;") }
+    }
+
     @Unroll
     void "the funding credit is written out as text, footer note given: #footerNote"() {
         when:

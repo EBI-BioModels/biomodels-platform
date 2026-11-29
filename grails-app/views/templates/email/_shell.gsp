@@ -42,10 +42,10 @@
     <div style="background-color:#ffffff;border-top:1px solid #E5E7EB;padding:16px 32px;text-align:center;font-size:12px;color:#555555;">
       <a href="https://www.earlham.ac.uk/" style="text-decoration:none;"><img src="${staticAssetsUrl}/images/email/EARLHAM_logo.png"
          width="150" height="48" alt="Earlham Institute"
-         style="display:inline-block;vertical-align:middle;border:0;margin:8px 16px;max-width:100%;"/></a>
+         style="display:inline-block;vertical-align:middle;border:0;margin:8px 16px;max-width:100%;height:auto;"/></a>
       <a href="https://systemsmedicine.pulmonary.medicine.ufl.edu/biomodels/" style="text-decoration:none;"><img src="${staticAssetsUrl}/images/email/UFL_LSM_logo.png"
          width="200" height="80" alt="University of Florida Laboratory for Systems Medicine"
-         style="display:inline-block;vertical-align:middle;border:0;margin:8px 16px;max-width:100%;"/></a>
+         style="display:inline-block;vertical-align:middle;border:0;margin:8px 16px;max-width:100%;height:auto;"/></a>
     </div>
   </div>
 </div>
