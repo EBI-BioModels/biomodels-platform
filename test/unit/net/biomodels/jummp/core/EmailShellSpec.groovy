@@ -61,12 +61,23 @@ class EmailShellSpec extends Specification {
         renderShell().contains("<p>Hello there</p>")
     }
 
+    void "the header and accent bar use the neutral colours and the logos follow the credit"() {
+        when:
+        String html = renderShell()
+
+        then:
+        html.contains('background-color:#374151;height:5px;')
+        html.contains('background-color:#ffffff;padding:24px 32px 20px;border-bottom:1px solid #E5E7EB;')
+        html.contains('color:#1F2937;letter-spacing:0.5px;">BioModels<')
+        html.indexOf('<img') > html.indexOf('BioModels is funded and hosted by the')
+    }
+
     void "no University of Florida colours, copyright line or single-institution sub-heading remain"() {
         when:
         String html = renderShell()
 
         then:
-        ["#ED6B21", "#072C55", "#D3DEEB", "©", "&copy;", "University of Florida Health", "&bull;"].every {
+        ["#ED6B21", "#072C55", "#D3DEEB", "#007c82", "©", "&copy;", "University of Florida Health", "&bull;"].every {
             !html.toLowerCase().contains(it.toLowerCase())
         }
     }

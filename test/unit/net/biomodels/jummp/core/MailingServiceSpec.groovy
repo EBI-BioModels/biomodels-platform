@@ -83,11 +83,11 @@ class MailingServiceSpec extends Specification {
     }
 
     @Unroll
-    void "the shell is given the logo location #expected when the setting is '#configured'"() {
+    void "the shell is given the logo location #expected when the setting is '#configured' on #serverURL"() {
         given:
         Map model
         service.groovyPageRenderer = [render: { Map args -> model = args.model; "" }]
-        config.grails.serverURL = "http://localhost:8080/biomodels"
+        config.grails.serverURL = serverURL
         config.jummp.web.staticAssets.server = configured
 
         when:
@@ -97,8 +97,9 @@ class MailingServiceSpec extends Specification {
         model.staticAssetsUrl == expected
 
         where:
-        configured                          | expected
-        "https://assets.example.org/files/" | "https://assets.example.org/files"
-        ""                                  | "https://www.biomodels.org/static-assets"
+        serverURL                         | configured                          | expected
+        "http://localhost:8080/biomodels" | "https://assets.example.org/files/" | "https://assets.example.org/files"
+        "http://localhost:8080/biomodels" | ""                                  | "https://www.biomodels.org/static-assets"
+        "https://test.biomodels.org"      | ""                                  | "https://test.biomodels.org/static-assets"
     }
 }
