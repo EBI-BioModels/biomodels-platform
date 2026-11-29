@@ -65,7 +65,7 @@ BioModels is funded and hosted by the Earlham Institute and the University of Fl
 | Top accent bar | `#374151` |
 | Header | white background, `#1F2937` text, `#E5E7EB` divider |
 | Primary button (Accept) | `#374151` background, white text |
-| Secondary button (Decline) | `#E5E7EB` background, `#1F2937` text |
+| Secondary button (Decline) | outline: white background, `#6B7280` border, `#1F2937` text |
 | Highlight box (verification code) | `#1F2937` text and left border on `#F3F4F6` |
 | Links | `#0F5CB1` |
 

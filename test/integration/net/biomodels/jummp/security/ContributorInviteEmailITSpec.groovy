@@ -48,7 +48,7 @@ class ContributorInviteEmailITSpec extends IntegrationSpec {
         then:
         sent.size() == 1
         (html =~ /<a href="[^"]+op=accept[^"]*" style="[^"]*background-color:#374151;color:#ffffff;[^"]*">Accept<\/a>/).find()
-        (html =~ /<a href="[^"]+op=reject[^"]*" style="[^"]*background-color:#E5E7EB;color:#1F2937;[^"]*">Decline<\/a>/).find()
+        (html =~ /<a href="[^"]+op=reject[^"]*" style="[^"]*background-color:#ffffff;color:#1F2937;border:1px solid #6B7280;[^"]*">Decline<\/a>/).find()
         !html.contains("#007c82")
         !html.contains("#cccccc")
     }
