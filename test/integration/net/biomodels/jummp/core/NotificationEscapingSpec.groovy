@@ -133,8 +133,8 @@ class NotificationEscapingSpec extends IntegrationSpec {
         }
         List<Map> toSubmitter = sent.findAll { it.to == submitter.email }
 
-        then: "the reminder has a logo of its own, so only the injected image must be absent"
-        sent.every { !it.html.contains("<img src=x") }
+        then:
+        sent.every { !it.html.contains("<img") }
         toCurators.size() == 1
         toCurators.first().html.contains("&lt;img")
         toSubmitter.size() == 1
@@ -142,11 +142,12 @@ class NotificationEscapingSpec extends IntegrationSpec {
         sent.any { it.html.contains("&lt;img") && it.html.contains("<br/><br/>Thank you for your collaboration.") }
     }
 
-    void "the citation reminder greets the submitter, and names the model"() {
+    void "the citation reminder greets the submitter, names the model and links to this server"() {
         given:
         User submitter = User.findByUsername("testuser")
         submitter.person.userRealName = "Ada Lovelace"
         RTC revision = new RTC(revisionNumber: 1, name: "A model", model: new MTC(submissionId: "MODEL1"))
+        String serverURL = notificationService.grailsApplication.config.grails.serverURL
 
         when:
         notificationService.modelSubmitForPublication([revision: revision, user: submitter, perms: []])
@@ -155,6 +156,8 @@ class NotificationEscapingSpec extends IntegrationSpec {
         then:
         reminder.contains("<p>Dear Ada Lovelace,")
         reminder.contains("assigned the identifier MODEL1.")
+        reminder.contains("<a href=\"${serverURL}\" ")
+        !reminder.contains("ebi.ac.uk")
     }
 
     void "the update notification shows each change as text on its own line"() {
