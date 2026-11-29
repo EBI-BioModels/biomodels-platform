@@ -31,5 +31,7 @@ Without the setting:
 - Emails load smaller copies, `images/email/EARLHAM_logo.png` (300 x 97 px) and
   `images/email/UFL_LSM_logo.png` (400 x 160 px). Upload them before deploying, or emails show only the
   alternative text.
+- Mail programs load the email logos from outside your network, so for emails the URL must be an absolute,
+  publicly reachable `https` address. The application does not check this.
 - Browsers load most assets directly, so the URL must be reachable by users, and it must use `https` when
   the application does.

@@ -12,7 +12,7 @@ BioModels is the world's largest repository of mathematical models of biological
 
 ## Institutional Context
 
-BioModels was developed and hosted at EMBL-EBI (European Bioinformatics Institute) for ~20 years with European Commission funding. In 2025, it migrated to the **Laboratory for Systems Medicine (LSM)**, Department of Medicine, Division of Pulmonary, Critical Care & Sleep Medicine, University of Florida.
+BioModels was developed and hosted at EMBL-EBI (European Bioinformatics Institute) for ~20 years with European Commission funding. In 2025, it migrated to the **Laboratory for Systems Medicine (LSM)**, Department of Medicine, Division of Pulmonary, Critical Care & Sleep Medicine, University of Florida. The Earlham Institute (Norwich, UK) and this laboratory now fund and host BioModels.
 
 - LSM BioModels page: https://systemsmedicine.pulmonary.medicine.ufl.edu/biomodels/
 - Contact: DOM-LabforSysMedicin@ad.ufl.edu
