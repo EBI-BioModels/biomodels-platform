@@ -12,8 +12,9 @@
     footerNote      - raw HTML for the contextual first line of the footer
                       (optional; defaults to the generic "automatically generated" note)
 
-  The logos are small copies made for email, in images/email/ on the static assets server. They sit on white
-  because their artwork is dark, and wrap one under the other on narrow screens. Many mail clients block
+  The logos are small copies made for email, in images/email/ on the static assets server. Their artwork is dark,
+  and mail clients in dark mode darken the page around an image, so the white background is part of each file. They
+  wrap one under the other on narrow screens. Many mail clients block
   images, so the funding credit is written out as text as well.
 
   Colours of the shell are defined here:
@@ -40,10 +41,10 @@
       Gainesville, USA.
     </div>
     <div style="background-color:#ffffff;border-top:1px solid #E5E7EB;padding:16px 32px;text-align:center;font-size:12px;color:#555555;">
-      <a href="https://www.earlham.ac.uk/" style="text-decoration:none;"><img src="${staticAssetsUrl}/images/email/EARLHAM_logo.png"
-         width="150" height="48" alt="Earlham Institute"
+      <a href="https://www.earlham.ac.uk/" style="text-decoration:none;"><img src="${staticAssetsUrl}/images/email/EARLHAM_logo_white.png"
+         width="170" height="68" alt="Earlham Institute"
          style="display:inline-block;vertical-align:middle;border:0;margin:8px 16px;max-width:100%;height:auto;"/></a>
-      <a href="https://systemsmedicine.pulmonary.medicine.ufl.edu/biomodels/" style="text-decoration:none;"><img src="${staticAssetsUrl}/images/email/UFL_LSM_logo.png"
+      <a href="https://systemsmedicine.pulmonary.medicine.ufl.edu/biomodels/" style="text-decoration:none;"><img src="${staticAssetsUrl}/images/email/UFL_LSM_logo_white.png"
          width="200" height="80" alt="University of Florida Laboratory for Systems Medicine"
          style="display:inline-block;vertical-align:middle;border:0;margin:8px 16px;max-width:100%;height:auto;"/></a>
     </div>

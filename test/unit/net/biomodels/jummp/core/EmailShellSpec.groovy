@@ -27,11 +27,12 @@ class EmailShellSpec extends Specification {
 
         then:
         images.size() == 2
-        images[0].contains('src="https://assets.example.org/files/images/email/EARLHAM_logo.png"')
+        images[0].contains('src="https://assets.example.org/files/images/email/EARLHAM_logo_white.png"')
         images[0].contains('alt="Earlham Institute"')
-        images[1].contains('src="https://assets.example.org/files/images/email/UFL_LSM_logo.png"')
+        images[1].contains('src="https://assets.example.org/files/images/email/UFL_LSM_logo_white.png"')
         images[1].contains('alt="University of Florida Laboratory for Systems Medicine"')
-        images[1].contains('width="200"')
+        images[0].contains('width="170" height="68"')
+        images[1].contains('width="200" height="80"')
     }
 
     void "a logo keeps its proportions when the screen is narrower than it"() {

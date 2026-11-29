@@ -28,9 +28,9 @@ Without the setting:
   A trailing slash is ignored.
 - The home page and the Acknowledgements page need `images/EARLHAM_logo.png` and `images/UFL_LSM_logo.png`
   (names are case-sensitive). Neither is part of the application.
-- Emails load smaller copies, `images/email/EARLHAM_logo.png` (300 x 97 px) and
-  `images/email/UFL_LSM_logo.png` (400 x 160 px). Upload them before deploying, or emails show only the
-  alternative text.
+- Emails load smaller copies, `images/email/EARLHAM_logo_white.png` (340 x 136 px) and
+  `images/email/UFL_LSM_logo_white.png` (400 x 160 px). Both need an opaque white background, or they are hard to
+  read in dark mode. Upload them before deploying, or emails show only the alternative text.
 - Mail programs load the email logos from outside your network, so for emails the URL must be an absolute,
   publicly reachable `https` address. The application does not check this.
 - Browsers load most assets directly, so the URL must be reachable by users, and it must use `https` when
