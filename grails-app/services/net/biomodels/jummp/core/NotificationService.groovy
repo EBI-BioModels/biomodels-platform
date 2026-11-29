@@ -42,6 +42,7 @@ import net.biomodels.jummp.model.Revision
 import net.biomodels.jummp.plugins.security.Role
 import net.biomodels.jummp.plugins.security.User
 import net.biomodels.jummp.plugins.security.UserRole
+import net.biomodels.jummp.utils.NotificationHtml
 import net.biomodels.jummp.webapp.Notification
 import net.biomodels.jummp.webapp.NotificationType as NT
 import net.biomodels.jummp.webapp.NotificationTypePreferences as NTPs
@@ -64,6 +65,11 @@ import org.springframework.security.access.prepost.PreAuthorize
 @Transactional
 class NotificationService implements InitializingBean {
     private static final Logger logger = LoggerFactory.getLogger(NotificationService.class)
+    /** The size of the notification.body column. */
+    private static final int MAX_BODY_LENGTH = 1024
+    /** Values are not shortened below this many characters. */
+    private static final int MIN_VALUE_LENGTH = 20
+
     def grailsApplication
     def mailingService
     def springSecurityService
@@ -82,12 +88,19 @@ class NotificationService implements InitializingBean {
         mailingService.wrapHtml(content, [showMaintainer: true])
     }
 
+    /**
+     * Stores a notification and delivers it to the watchers.
+     *
+     * The body is HTML, so every body parameter is escaped, except those whose positions are listed in
+     * {@code htmlParams}: the caller must have built these as safe HTML. The title is plain text.
+     */
     void useGenericNotificationStructure(String notificationTitle,
                                          String[] titleParams, String notificationBody, String[] bodyParams,
-                                         NT type, User sender, Set<User> watchers, MTC model) {
+                                         NT type, User sender, Set<User> watchers, MTC model,
+                                         List<Integer> htmlParams = []) {
         Notification notification = new Notification()
         notification.title = "[BioModels] ${messageSource.getMessage(notificationTitle, titleParams, null)}"
-        notification.body = messageSource.getMessage(notificationBody, bodyParams, null)
+        notification.body = buildBody(notificationBody, bodyParams, htmlParams)
         notification.notificationType = type
         notification.sender = sender
         notification.dateCreated = new Date()
@@ -95,6 +108,46 @@ class NotificationService implements InitializingBean {
             watchers.remove(notification.sender)
         }
         sendNotification(model, notification, watchers)
+    }
+
+    /**
+     * Builds a body that fits in {@link Notification#body}. Escaping makes values longer, and a body that is too long
+     * would not be saved, so nobody would be told. The longest values are shortened until the body fits. HTML
+     * parameters and addresses on this server are left whole.
+     */
+    private String buildBody(final String code, final String[] params, final List<Integer> htmlParams) {
+        List<Integer> lengths = params.collect { it?.length() ?: 0 }
+        while (true) {
+            String[] values = new String[params.length]
+            params.eachWithIndex { String param, int i ->
+                values[i] = lengths[i] < (param?.length() ?: 0) ? param.substring(0, lengths[i]) + "\u2026" : param
+            }
+            String body = messageSource.getMessage(code, escapeParams(values, htmlParams), null)
+            int excess = body.length() - MAX_BODY_LENGTH
+            if (excess <= 0) {
+                return body
+            }
+            List<Integer> candidates = (0..<params.length).findAll { int i ->
+                lengths[i] > MIN_VALUE_LENGTH && !htmlParams.contains(i) &&
+                        !(serverURL && params[i].startsWith(serverURL))
+            }
+            if (!candidates) {
+                return body
+            }
+            int longest = candidates.max { int i -> NotificationHtml.escape(values[i]).length() }
+            // one character can take up to six once escaped, so this never cuts much more than needed
+            lengths[longest] = Math.max(MIN_VALUE_LENGTH, lengths[longest] - Math.max(1, excess.intdiv(6)))
+        }
+    }
+
+    private static String[] escapeParams(final String[] params, final List<Integer> htmlParams = []) {
+        List<String> escaped = []
+        params.eachWithIndex { String param, int i ->
+            // a value must not be able to bring in the placeholder that is later replaced with the recipient's name
+            escaped << (htmlParams.contains(i) ? param :
+                    NotificationHtml.escape(param)?.replace("USER_REALNAME", "USER&#95;REALNAME"))
+        }
+        escaped as String[]
     }
 
     Set<User> getNotificationRecipients(def permissionsMap) {
@@ -170,7 +223,8 @@ caused by ${ntp?.errors?.toString()}""")
     }
 
     void sendNotificationToUser(User user, Notification notification) {
-        final updatedNotifyBody = notification.body.replace("USER_REALNAME", user.person.userRealName)
+        final updatedNotifyBody = notification.body.replace("USER_REALNAME",
+                NotificationHtml.escape(user.person.userRealName))
         notification.body = updatedNotifyBody
         NTPs pref = getPreference(user, notification.notificationType)
         if (pref.sendMail) {
@@ -236,7 +290,9 @@ caused by ${ntp?.errors?.toString()}""")
             String submissionTime = cal.getTime().toGMTString()
             String[] args = [model.id.toString(), model.name, model.submissionId, format,
                              submitterInfo, pubData, submissionTime, modelLink]
-            emailBody = messageSource.getMessage("notification.model.created.emailToCurator.body", args, null)
+            // {5}, the publication details, is HTML with its values already escaped
+            emailBody = messageSource.getMessage("notification.model.created.emailToCurator.body",
+                    escapeParams(args, [5]), null)
             sendConfirmationOrNotificationEmail(emailFrom, curatorMailingList, emailSubject, emailBody)
         }
         /* email notification to the submitter */
@@ -252,10 +308,13 @@ caused by ${ntp?.errors?.toString()}""")
             String withPubMsgCode = "notification.model.created.emailToSubmitter.body.withPublicationProvided"
             String noPubMsgCode = "notification.model.created.emailToSubmitter.body.noPublicationProvided"
             String withPubProvided = messageSource.getMessage(withPubMsgCode, [] as String[], null)
-            String noPubProvided = messageSource.getMessage(noPubMsgCode, [model.submissionId] as String[], null)
+            String noPubProvided = messageSource.getMessage(noPubMsgCode,
+                    escapeParams([model.submissionId] as String[]), null)
             String pubInfo = model.publication ? withPubProvided : noPubProvided
             String[] args = [salutation, model.name, model.submissionId, pubInfo, modelLink, curatorMailingList]
-            emailBody = messageSource.getMessage("notification.model.created.emailToSubmitter.body", args, null)
+            // {3}, how to request publication, is HTML taken from the messages above
+            emailBody = messageSource.getMessage("notification.model.created.emailToSubmitter.body",
+                    escapeParams(args, [3]), null)
 
             sendConfirmationOrNotificationEmail(emailFrom, emailTo, emailSubject, emailBody)
         }
@@ -396,8 +455,8 @@ caused by ${ntp?.errors?.toString()}""")
     void modelUpdate(def body) {
         MTC model  = body.model as MTC
         RTC revision = body.revision as RTC
-        def updates = []
-        body.update.each { updates.add(it) }
+        List<String> updates = []
+        body.update.each { updates.add(NotificationHtml.escape(it)) }
         User user = body.user as User
         String notifyTitle = "notification.model.updated.title"
         String notifyBody = "notification.model.updated.body"
@@ -408,7 +467,7 @@ caused by ${ntp?.errors?.toString()}""")
         logger.debug("People will receive the notification: ${tmp}")
         useGenericNotificationStructure(notifyTitle, [model.name] as String[],
             notifyBody, [revision.url(), model.name, user.username, updates.join("<br/>"), "${serverURL}/user", serverURL] as String[],
-            NT.VERSION_CREATED, user, recipients, model)
+            NT.VERSION_CREATED, user, recipients, model, [3])
     }
 
     void modelSubmitForPublication(def body) {
@@ -427,12 +486,13 @@ caused by ${ntp?.errors?.toString()}""")
         Set<User> watchers = getNotificationRecipients(body.perms)
         // send a notification message to the members of the curator group
         useGenericNotificationStructure(notificationTitle, titleParams,
-            notificationBody, bodyParams, NT.SUBMIT_FOR_PUBLICATION, user, watchers, model)
+            notificationBody, bodyParams, NT.SUBMIT_FOR_PUBLICATION, user, watchers, model, [2])
         // send an email to biomodels' cura mailing list
         String curatorsEmail = grailsApplication.config.jummp.model.curators.mailinglist as String
         String senderAddr    = grailsApplication.config.jummp.security.registration.email.sender as String
         String emailSubject  = messageSource.getMessage(notificationTitle, titleParams, LCH.getLocale())
-        String emailBody     = messageSource.getMessage(notificationBody, bodyParams, LCH.getLocale())
+        String emailBody     = messageSource.getMessage(notificationBody, escapeParams(bodyParams, [2]),
+                LCH.getLocale())
         sendConfirmationOrNotificationEmail(senderAddr, curatorsEmail, emailSubject, emailBody, user.email)
 
         // send a citation reminder email to the submitter
@@ -440,7 +500,8 @@ caused by ${ntp?.errors?.toString()}""")
         emailSubject = messageSource.getMessage(notificationTitle, [] as String[], LCH.getLocale())
         notificationBody = "biomodels.howtoCiteUs.reminder.content"
         bodyParams = [serverURL, user?.person?.userRealName ?: user.username, model.submissionId]
-        emailBody = messageSource.getMessage(notificationBody, bodyParams, LCH.getLocale())
+        emailBody = messageSource.getMessage(notificationBody, escapeParams(bodyParams as String[]),
+                LCH.getLocale())
         sendConfirmationOrNotificationEmail(senderAddr, user.email, emailSubject, emailBody, curatorsEmail)
     }
 
@@ -477,7 +538,7 @@ caused by ${ntp?.errors?.toString()}""")
     void notifyOmicsdiExportPending(String activitySince) {
         String[] bodyParams = [activitySince ?: "an earlier point", serverURL] as String[]
         String emailBody = messageSource.getMessage(
-                "notification.omicsdi.exportPending.body", bodyParams, LCH.getLocale())
+                "notification.omicsdi.exportPending.body", escapeParams(bodyParams), LCH.getLocale())
         String subject = "[BioModels] " + messageSource.getMessage(
                 "notification.omicsdi.exportPending.title", [] as String[], LCH.getLocale())
         String from = grailsApplication.config.jummp.security.registration.email.sender
