@@ -372,7 +372,7 @@ class SubmissionController extends CommonController implements InitializingBean 
     }
 
     def checkCurrentValidation() {
-        HashSet<String> changesMade = params.list("changesMade[]").toSet()
+        HashSet<String> changesMade = changesMadeFromRequest().toSet()
         if (!changesMade) { changesMade = new HashSet<>() } else {
             CollectionHelper.remove(changesMade, "MODEL PUBLICATION")
         }
@@ -537,6 +537,15 @@ data type and accession from the URI.""")
      * @param modelFormat   A String denoting the model format name
      * @return              A Map of three items and their associated values
      */
+    /**
+     * The changes that the submission wizard sends. ParameterFilters html-encodes a parameter that holds one value,
+     * but not one that holds several, so a single change has to be decoded.
+     */
+    private List<String> changesMadeFromRequest() {
+        def changes = params["changesMade[]"]
+        changes instanceof String ? [changes.decodeHTML() as String] : params.list("changesMade[]")
+    }
+
     private Map detectModelInfo(final JSONElement fileJSONData, final String modelFormat) {
         logger.debug("Detecting and extracting the model info from: $fileJSONData")
         File modelFile = fileSystemService.retrieve(fileJSONData)
@@ -546,7 +555,7 @@ data type and accession from the URI.""")
     }
 
     private HashSet<String> inferChangesMadeOnModelFiles(Map uploadedFiles) {
-        HashSet<String> changesMade = params.list("changesMade[]").toSet()
+        HashSet<String> changesMade = changesMadeFromRequest().toSet()
         if (!changesMade) { changesMade = new HashSet<>() } else {
             CollectionHelper.remove(changesMade, "MODEL FILES")
         }
@@ -573,7 +582,7 @@ data type and accession from the URI.""")
     }
 
     private HashSet<String> inferChangesMadeOnModelInfo() {
-        HashSet<String> changesMade = params.list("changesMade[]")
+        HashSet<String> changesMade = changesMadeFromRequest()
         if (!changesMade) { changesMade = new HashSet<>() } else {
             CollectionHelper.remove(changesMade, "MODEL INFO")
         }
@@ -742,7 +751,7 @@ data type and accession from the URI.""")
         // Please review the callee where the changesMade Set is converted to changesMade List.
         // The callee is an ajax invoking the completeSubmission action where it is invoking to
         // this method. Therefore, this method can see the params object.
-        working.put("changesMade", params.list("changesMade[]"))
+        working.put("changesMade", changesMadeFromRequest())
 
         String lcr = params.latestContributorRole?.decodeHTML() as String
         String contributorRole = lcr.indexOf(":") > 0 ? lcr.take(lcr.indexOf(":")) : lcr
