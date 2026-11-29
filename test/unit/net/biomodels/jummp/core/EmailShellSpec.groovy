@@ -1,0 +1,68 @@
+package net.biomodels.jummp.core
+
+import grails.test.mixin.TestMixin
+import grails.test.mixin.web.GroovyPageUnitTestMixin
+import spock.lang.Specification
+import spock.lang.Unroll
+
+/**
+ * Covers JBM-839: the shell shared by the transactional emails credits the Earlham Institute and the University of
+ * Florida, in that order, with neutral colours.
+ */
+@TestMixin(GroovyPageUnitTestMixin)
+class EmailShellSpec extends Specification {
+
+    private String renderShell(Map model = [:]) {
+        render(template: "/templates/email/shell", model: [
+                bodyContent    : "<p>Hello there</p>",
+                rootUrl        : "https://example.org",
+                staticAssetsUrl: "https://assets.example.org/files",
+                footerNote     : null] + model).toString()
+    }
+
+    void "the funders' logos are shown in order, with alternative text, from the static assets server"() {
+        when:
+        String html = renderShell()
+        List<String> images = html.findAll(/(?s)<img\s[^>]*>/)
+
+        then:
+        images.size() == 2
+        images[0].contains('src="https://assets.example.org/files/images/email/EARLHAM_logo.png"')
+        images[0].contains('alt="Earlham Institute"')
+        images[1].contains('src="https://assets.example.org/files/images/email/UFL_LSM_logo.png"')
+        images[1].contains('alt="University of Florida Laboratory for Systems Medicine"')
+        images[1].contains('width="200"')
+    }
+
+    @Unroll
+    void "the funding credit is written out as text, footer note given: #footerNote"() {
+        when:
+        String text = renderShell(footerNote: footerNote).replaceAll(/<[^>]+>/, "").replaceAll(/\s+/, " ")
+
+        then:
+        text.contains("BioModels is funded and hosted by the Earlham Institute, Norwich, UK, and the Laboratory " +
+                "for Systems Medicine, Division of Pulmonary, Critical Care &amp; Sleep Medicine, Department of " +
+                "Medicine, University of Florida, Gainesville, USA.")
+        text.contains(expectedNote)
+
+        where:
+        footerNote            | expectedNote
+        null                  | "replies are not monitored"
+        "<b>A custom note</b>" | "A custom note"
+    }
+
+    void "the body is inserted as HTML"() {
+        expect:
+        renderShell().contains("<p>Hello there</p>")
+    }
+
+    void "no University of Florida colours, copyright line or single-institution sub-heading remain"() {
+        when:
+        String html = renderShell()
+
+        then:
+        ["#ED6B21", "#072C55", "#D3DEEB", "©", "&copy;", "University of Florida Health", "&bull;"].every {
+            !html.toLowerCase().contains(it.toLowerCase())
+        }
+    }
+}

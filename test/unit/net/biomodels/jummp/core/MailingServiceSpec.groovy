@@ -81,4 +81,24 @@ class MailingServiceSpec extends Specification {
         then:
         dispatched.size() == 1
     }
+
+    @Unroll
+    void "the shell is given the logo location #expected when the setting is '#configured'"() {
+        given:
+        Map model
+        service.groovyPageRenderer = [render: { Map args -> model = args.model; "" }]
+        config.grails.serverURL = "http://localhost:8080/biomodels"
+        config.jummp.web.staticAssets.server = configured
+
+        when:
+        service.wrapHtml("<p>A body</p>")
+
+        then:
+        model.staticAssetsUrl == expected
+
+        where:
+        configured                          | expected
+        "https://assets.example.org/files/" | "https://assets.example.org/files"
+        ""                                  | "https://www.biomodels.org/static-assets"
+    }
 }

@@ -22,6 +22,7 @@ package net.biomodels.jummp.core
 
 import groovy.json.JsonBuilder
 import groovy.json.JsonSlurper
+import net.biomodels.jummp.CommonController
 import net.biomodels.jummp.utils.EmailUtils
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
@@ -57,20 +58,20 @@ class MailingService {
 
     /**
      * Wrap inner body HTML in the shared BioModels email shell
-     * (orange accent bar + navy UF/LSM header + white body + grey footer).
+     * (header, white body, and a footer with the funding credit and the funders' logos).
      *
      * @param bodyContent raw HTML for the white body panel
-     * @param opts        optional: footerNote (raw HTML contextual footer line),
-     *                    showMaintainer (boolean, append the "maintained by ..." block)
+     * @param opts        optional: footerNote (raw HTML contextual footer line)
      * @return the complete HTML document ready to pass as the {@code html} param of {@link #send}
      */
     String wrapHtml(String bodyContent, Map opts = [:]) {
+        def config = grailsApplication.config
         groovyPageRenderer.render(template: "/templates/email/shell", model: [
-                bodyContent   : bodyContent,
-                rootUrl       : grailsApplication.config.grails.serverURL ?: "https://www.biomodels.org",
-                footerNote    : opts.footerNote ?: null,
-                showMaintainer: opts.showMaintainer ? true : false,
-                year          : new Date().format("yyyy"),
+                bodyContent    : bodyContent,
+                rootUrl        : config.grails.serverURL ?: "https://www.biomodels.org",
+                staticAssetsUrl: CommonController.resolveStaticAssetsURL(
+                        config.jummp.web.staticAssets.server, config.grails.serverURL),
+                footerNote     : opts.footerNote ?: null,
         ]).toString()
     }
 
