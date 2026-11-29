@@ -14,6 +14,7 @@ import net.biomodels.jummp.webapp.JummpController
 import net.biomodels.jummp.webapp.Notification
 import net.biomodels.jummp.webapp.NotificationType as NT
 import net.biomodels.jummp.webapp.NotificationUser as NU
+import spock.lang.Timeout
 
 /**
  * JBM-841: values supplied by users, such as an anonymous visitor's feedback, must be shown as text on the
@@ -239,6 +240,7 @@ class NotificationEscapingSpec extends IntegrationSpec {
         stored.body.contains("href=\"${notificationService.serverURL}\"")
     }
 
+    @Timeout(20)
     void "a long list of changes is cut to whole lines and the rest are counted"() {
         given:
         MTC model = new MTC(name: "A model", submissionId: "MODEL1")
@@ -255,7 +257,7 @@ class NotificationEscapingSpec extends IntegrationSpec {
         notificationService.modelUpdate([model: model, revision: revision, user: User.findByUsername("testuser"),
                 update: changes, perms: []])
         Notification stored = Notification.findByNotificationType(NT.VERSION_CREATED)
-        int shown = changes.count { stored.body.contains(it) }
+        int shown = changes.takeWhile { stored.body.contains(it) }.size()
 
         then:
         stored != null
@@ -266,7 +268,8 @@ class NotificationEscapingSpec extends IntegrationSpec {
 
         where:
         changes << [(10..40).collect { "MODEL FILES: Added file number-${it}.xml".toString() },
-                    ["MODEL FILES: Added file " + "a" * 1000]]
+                    ["MODEL FILES: Added file " + "a" * 1000],
+                    (10000..29999).collect { "MODEL FILES: Added file number-${it}.xml".toString() }]
     }
 
     void "shortening a value does not cut an emoji in half"() {

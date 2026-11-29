@@ -125,7 +125,10 @@ class NotificationService implements InitializingBean {
     private String buildBody(final String code, final String[] params, final List<Integer> htmlParams,
                              final List<Integer> urlParams, final Map<Integer, List<String>> lineParams) {
         List<Integer> lengths = params.collect { it?.length() ?: 0 }
-        Map<Integer, Integer> shown = lineParams.collectEntries { Integer i, List<String> lines -> [(i): lines.size()] }
+        // lines beyond what could ever fit are not tried one by one, as a request can send thousands of them
+        Map<Integer, Integer> shown = lineParams.collectEntries { Integer i, List<String> lines ->
+            [(i): countThatCouldFit(lines)]
+        }
         List<Integer> safeParams = htmlParams + (lineParams.keySet() as List<Integer>)
         while (true) {
             String[] values = new String[params.length]
@@ -160,6 +163,15 @@ class NotificationService implements InitializingBean {
         // a character outside the basic plane, such as an emoji, takes two places and must not be cut in half
         int end = Character.isHighSurrogate(value.charAt(length - 1)) ? length - 1 : length
         value.substring(0, end) + "\u2026"
+    }
+
+    private static int countThatCouldFit(final List<String> lines) {
+        int length = 0
+        int count = 0
+        while (count < lines.size() && length + lines[count].length() <= MAX_BODY_LENGTH) {
+            length += lines[count++].length()
+        }
+        count
     }
 
     private String joinLines(final List<String> lines, final int shown) {
