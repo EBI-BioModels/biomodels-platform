@@ -8,7 +8,7 @@
     <tbody>
     <g:each status="i" in="${notifications}" var="msg">
         <tr id='msgtitle-${msg.notification.id}' class="titleRow ${ (i % 2) == 0 ? 'even' : 'odd'}">
-            <%-- ${} does not encode here (see Config.groovy), so encode each value --%>
+            <%-- ${} does not encode here (codecs.expression is 'none' in Config.groovy), so encode each value --%>
             <td>${msg.notification.sender.person.userRealName?.encodeAsHTML()}</td>
             <g:if test="${msg.notificationSeen}">
                 <td class="msgTitle" data-msgid="${msg.notification.id}" data-seen='${msg.notificationSeen}'>

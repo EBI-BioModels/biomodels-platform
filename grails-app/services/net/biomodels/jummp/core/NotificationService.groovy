@@ -525,7 +525,7 @@ caused by ${ntp?.errors?.toString()}""")
         emailSubject = messageSource.getMessage(notificationTitle, [] as String[], LCH.getLocale())
         notificationBody = "biomodels.howtoCiteUs.reminder.content"
         bodyParams = [serverURL, user?.person?.userRealName ?: user.username, model.submissionId]
-        emailBody = messageSource.getMessage(notificationBody, escapeParams(bodyParams as String[]),
+        emailBody = messageSource.getMessage(notificationBody, escapeParams(bodyParams),
                 LCH.getLocale())
         sendConfirmationOrNotificationEmail(senderAddr, user.email, emailSubject, emailBody, curatorsEmail)
     }
