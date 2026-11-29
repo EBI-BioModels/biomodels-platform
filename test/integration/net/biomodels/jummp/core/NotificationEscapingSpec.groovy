@@ -145,12 +145,13 @@ class NotificationEscapingSpec extends IntegrationSpec {
 
         when:
         notificationService.modelUpdate([model: model, revision: revision, user: User.findByUsername("testuser"),
-                update: ["first <b>change</b>", "second change"], perms: []])
+                update: ["first <b>change</b>", "second change", "Added file USER_REALNAME.xml"], perms: []])
         Notification stored = Notification.findByNotificationType(NT.VERSION_CREATED)
 
         then:
         !stored.body.contains("<img")
         stored.body.contains("first &lt;b&gt;change&lt;/b&gt;<br/>second change")
+        stored.body.contains("Added file USER&#95;REALNAME.xml")
     }
 
     void "markup in the recipient's name is not interpreted in the email"() {

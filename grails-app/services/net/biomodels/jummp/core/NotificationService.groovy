@@ -452,8 +452,7 @@ caused by ${ntp?.errors?.toString()}""")
     void modelUpdate(def body) {
         MTC model  = body.model as MTC
         RTC revision = body.revision as RTC
-        List<String> updates = []
-        body.update.each { updates.add(NotificationHtml.escape(it)) }
+        List<String> updates = escapeParams(body.update.collect { it as String } as String[]) as List<String>
         User user = body.user as User
         String notifyTitle = "notification.model.updated.title"
         String notifyBody = "notification.model.updated.body"
