@@ -198,6 +198,36 @@ class NotificationEscapingSpec extends IntegrationSpec {
         }
     }
 
+    void "text that starts with the server address is shortened like any other"() {
+        given:
+        String address = notificationService.serverURL
+
+        when:
+        notificationService.feedback2Admin([star: 5, email: "visitor@example.com",
+                comment: "${address} " + '"' * 980, user: User.findByUsername("testuser")])
+        Notification stored = Notification.findByNotificationType(NT.FEEDBACK_ARRIVED)
+
+        then:
+        stored != null
+        stored.body.length() <= 1024
+        stored.body.endsWith("\u2026")
+    }
+
+    void "a long model name that starts with the server address does not stop a notification"() {
+        given:
+        MTC model = new MTC(name: notificationService.serverURL + '"' * 150, submissionId: "MODEL1")
+
+        when:
+        notificationService.modelDelete([model: model, user: User.findByUsername("testuser"), perms: []])
+        Notification stored = Notification.findByNotificationType(NT.DELETED)
+
+        then: "the name is shortened and the addresses are whole"
+        stored != null
+        stored.body.length() <= 1024
+        stored.body.contains("href=\"${notificationService.serverURL}/user\"")
+        stored.body.contains("href=\"${notificationService.serverURL}\"")
+    }
+
     void "the notification page shows a stored unsafe notification without running it"() {
         given: "a notification stored before values were escaped"
         User admin = User.findByUsername("admin")

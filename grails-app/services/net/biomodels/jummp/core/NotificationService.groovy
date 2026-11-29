@@ -93,14 +93,17 @@ class NotificationService implements InitializingBean {
      *
      * The body is HTML, so every body parameter is escaped, except those whose positions are listed in
      * {@code htmlParams}: the caller must have built these as safe HTML. The title is plain text.
+     *
+     * A body that is too long is shortened. The positions of the addresses that the caller built itself are listed in
+     * {@code urlParams} so that they stay whole.
      */
     void useGenericNotificationStructure(String notificationTitle,
                                          String[] titleParams, String notificationBody, String[] bodyParams,
                                          NT type, User sender, Set<User> watchers, MTC model,
-                                         List<Integer> htmlParams = []) {
+                                         List<Integer> htmlParams = [], List<Integer> urlParams = []) {
         Notification notification = new Notification()
         notification.title = "[BioModels] ${messageSource.getMessage(notificationTitle, titleParams, null)}"
-        notification.body = buildBody(notificationBody, bodyParams, htmlParams)
+        notification.body = buildBody(notificationBody, bodyParams, htmlParams, urlParams)
         notification.notificationType = type
         notification.sender = sender
         notification.dateCreated = new Date()
@@ -111,11 +114,13 @@ class NotificationService implements InitializingBean {
     }
 
     /**
-     * Builds a body that fits in {@link Notification#body}. Escaping makes values longer, and a body that is too long
+     * Builds a body to fit in {@link Notification#body}. Escaping makes values longer, and a body that is too long
      * would not be saved, so nobody would be told. The longest values are shortened until the body fits. HTML
-     * parameters and addresses on this server are left whole.
+     * parameters and addresses are left whole, so the body stays too long if nothing else can be shortened. Which
+     * values are addresses depends on their positions only: what a value holds cannot protect it from shortening.
      */
-    private String buildBody(final String code, final String[] params, final List<Integer> htmlParams) {
+    private String buildBody(final String code, final String[] params, final List<Integer> htmlParams,
+                             final List<Integer> urlParams) {
         List<Integer> lengths = params.collect { it?.length() ?: 0 }
         while (true) {
             String[] values = new String[params.length]
@@ -128,8 +133,7 @@ class NotificationService implements InitializingBean {
                 return body
             }
             List<Integer> candidates = (0..<params.length).findAll { int i ->
-                lengths[i] > MIN_VALUE_LENGTH && !htmlParams.contains(i) &&
-                        !(serverURL && params[i].startsWith(serverURL))
+                lengths[i] > MIN_VALUE_LENGTH && !htmlParams.contains(i) && !urlParams.contains(i)
             }
             if (!candidates) {
                 return body
@@ -322,7 +326,7 @@ caused by ${ntp?.errors?.toString()}""")
         final String modelURL = rev.url()
         useGenericNotificationStructure(notifyTitle, [rev.name] as String[],
             notifyBody, [rev.name, user.username, modelURL, "${serverURL}/user", serverURL] as String[],
-            NT.PUBLISH, user, receipts, rev.model)
+            NT.PUBLISH, user, receipts, rev.model, [], [2, 3, 4])
     }
 
     void modelReadAccessGranted(def body) {
@@ -334,14 +338,14 @@ caused by ${ntp?.errors?.toString()}""")
         Set<User> receipts = getNotificationRecipients(body.perms)
         useGenericNotificationStructure(notifyTitle, [model.name] as String[], notifyBody ,
             [model.name, user.username, grantedTo.username, model.url(), "${serverURL}/user", serverURL] as String[],
-            NT.ACCESS_GRANTED, user, receipts, model)
+            NT.ACCESS_GRANTED, user, receipts, model, [], [3, 4, 5])
 
         notifyTitle = "notification.model.read.grantedTo.title"
         notifyBody = "notification.model.read.grantedTo.body"
         receipts = [grantedTo]
         useGenericNotificationStructure(notifyTitle, [model.name] as String[], notifyBody,
             [model.name, user.username, model.url(), "${serverURL}/user", serverURL] as String[],
-            NT.ACCESS_GRANTED_TO, user, receipts, model)
+            NT.ACCESS_GRANTED_TO, user, receipts, model, [], [2, 3, 4])
     }
 
     void modelWriteAccessGranted(def body) {
@@ -353,14 +357,14 @@ caused by ${ntp?.errors?.toString()}""")
         Set<User> watchers = getNotificationRecipients(body.perms) - [user]
         useGenericNotificationStructure(notifyTitle, [model.name] as String[], notifyBody,
             [model.name, user.username, grantedTo.username, model.url(), "${serverURL}/user", serverURL] as String[],
-            NT.ACCESS_GRANTED, user, watchers , model)
+            NT.ACCESS_GRANTED, user, watchers , model, [], [3, 4, 5])
 
         notifyTitle = "notification.model.write.grantedTo.title"
         notifyBody = "notification.model.write.grantedTo.body"
         watchers = [grantedTo] as Set
         useGenericNotificationStructure(notifyTitle, [model.name] as String[], notifyBody,
             [model.name, user.username, model.url(), "${serverURL}/user", serverURL] as String[],
-            NT.ACCESS_GRANTED_TO, user, watchers, model)
+            NT.ACCESS_GRANTED_TO, user, watchers, model, [], [2, 3, 4])
     }
 
     int unreadNotificationCount() {
@@ -409,7 +413,7 @@ caused by ${ntp?.errors?.toString()}""")
         User user = body.user as User
         useGenericNotificationStructure(notifyTitle, [model.name] as String[], notifyBody,
             [model.name, user.username, "${serverURL}/user", serverURL] as String[],
-            NT.DELETED, user, getNotificationRecipients(body.perms), model)
+            NT.DELETED, user, getNotificationRecipients(body.perms), model, [], [2, 3])
     }
 
     /**
@@ -438,7 +442,7 @@ caused by ${ntp?.errors?.toString()}""")
         }
         useGenericNotificationStructure(notifyTitle, [model.name, revisionNumber] as String[],
             notifyBody, [model.name, revisionNumber, user.username, modelLink, "${serverURL}/user", serverURL] as String[],
-            NT.REVISION_DELETED, user, recipients, model)
+            NT.REVISION_DELETED, user, recipients, model, [], [3, 4, 5])
     }
 
     /**
@@ -460,7 +464,7 @@ caused by ${ntp?.errors?.toString()}""")
         logger.debug("People will receive the notification: ${tmp}")
         useGenericNotificationStructure(notifyTitle, [model.name] as String[],
             notifyBody, [revision.url(), model.name, user.username, updates.join("<br/>"), "${serverURL}/user", serverURL] as String[],
-            NT.VERSION_CREATED, user, recipients, model, [3])
+            NT.VERSION_CREATED, user, recipients, model, [3], [0, 4, 5])
     }
 
     void modelSubmitForPublication(def body) {
@@ -477,14 +481,16 @@ caused by ${ntp?.errors?.toString()}""")
         String prePublishText = model.publication ? "" : messageSource.getMessage(prePubCode, [] as String[], LCH.getLocale())
         String[] bodyParams = [modelLink, revision?.name, prePublishText, user?.person?.userRealName, user.email] as String[]
         Set<User> watchers = getNotificationRecipients(body.perms)
+        // {2}, the text shown before publication, is HTML taken from the messages
+        List<Integer> htmlParams = [2]
         // send a notification message to the members of the curator group
         useGenericNotificationStructure(notificationTitle, titleParams,
-            notificationBody, bodyParams, NT.SUBMIT_FOR_PUBLICATION, user, watchers, model, [2])
+            notificationBody, bodyParams, NT.SUBMIT_FOR_PUBLICATION, user, watchers, model, htmlParams, [0])
         // send an email to biomodels' cura mailing list
         String curatorsEmail = grailsApplication.config.jummp.model.curators.mailinglist as String
         String senderAddr    = grailsApplication.config.jummp.security.registration.email.sender as String
         String emailSubject  = messageSource.getMessage(notificationTitle, titleParams, LCH.getLocale())
-        String emailBody     = messageSource.getMessage(notificationBody, escapeParams(bodyParams, [2]),
+        String emailBody     = messageSource.getMessage(notificationBody, escapeParams(bodyParams, htmlParams),
                 LCH.getLocale())
         sendConfirmationOrNotificationEmail(senderAddr, curatorsEmail, emailSubject, emailBody, user.email)
 
@@ -560,7 +566,7 @@ caused by ${ntp?.errors?.toString()}""")
         useGenericNotificationStructure(
                 "notification.omicsdi.exportPending.title", [] as String[],
                 "notification.omicsdi.exportPending.body", bodyParams,
-                NT.OMICSDI_EXPORT_PENDING, sender, admins, null)
+                NT.OMICSDI_EXPORT_PENDING, sender, admins, null, [], [1])
     }
 
     @Override
