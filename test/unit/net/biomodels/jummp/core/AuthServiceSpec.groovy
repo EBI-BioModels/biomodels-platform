@@ -146,6 +146,8 @@ class AuthServiceSpec extends Specification {
         then:
         inner.contains("background-color:#F3F4F6;border-left:4px solid #1F2937;")
         inner.contains('color:#1F2937;">123456</div>')
+        and: "the code stays on one line on a narrow screen"
+        inner.contains("font-size:28px;font-weight:bold;letter-spacing:4px;white-space:nowrap;")
         !inner.contains("#072C55")
         !inner.contains("#f0f4fa")
     }
