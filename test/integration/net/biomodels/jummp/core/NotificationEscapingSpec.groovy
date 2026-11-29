@@ -229,6 +229,36 @@ class NotificationEscapingSpec extends IntegrationSpec {
         stored.body.contains("href=\"${notificationService.serverURL}\"")
     }
 
+    void "a long list of changes is cut to whole lines and the rest are counted"() {
+        given:
+        MTC model = new MTC(name: "A model", submissionId: "MODEL1")
+        RTC revision = new RTC(revisionNumber: 2, model: model)
+        revision.grailsApplication = notificationService.grailsApplication
+        Model domainModel = new Model(vcsIdentifier: "test-changes/", submissionId: "MODEL1")
+        domainModel.addToRevisions(new Revision(model: domainModel, vcsId: "abc123", revisionNumber: 2,
+                owner: User.findByUsername("testuser"), minorRevision: false, name: "", description: "", comment: "",
+                uploadDate: new Date(), format: ModelFormat.findByIdentifierAndFormatVersion("UNKNOWN", "*")))
+        domainModel.save(flush: true, failOnError: true)
+        model.id = domainModel.id
+
+        when:
+        notificationService.modelUpdate([model: model, revision: revision, user: User.findByUsername("testuser"),
+                update: changes, perms: []])
+        Notification stored = Notification.findByNotificationType(NT.VERSION_CREATED)
+        int shown = changes.count { stored.body.contains(it) }
+
+        then:
+        stored != null
+        stored.body.length() <= 1024
+        stored.body.contains("Further changes not shown: ${changes.size() - shown}")
+        stored.body.contains("A model")
+        changes.take(shown).every { stored.body.contains(it) }
+
+        where:
+        changes << [(10..40).collect { "MODEL FILES: Added file number-${it}.xml".toString() },
+                    ["MODEL FILES: Added file " + "a" * 1000]]
+    }
+
     void "the notification page shows a stored unsafe notification without running it"() {
         given: "a notification stored before values were escaped"
         User admin = User.findByUsername("admin")

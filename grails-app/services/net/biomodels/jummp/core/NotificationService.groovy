@@ -95,15 +95,17 @@ class NotificationService implements InitializingBean {
      * {@code htmlParams}: the caller must have built these as safe HTML. The title is plain text.
      *
      * A body that is too long is shortened. The positions of the addresses that the caller built itself are listed in
-     * {@code urlParams} so that they stay whole.
+     * {@code urlParams} so that they stay whole. A value made of several lines, each already safe HTML, is given in
+     * {@code lineParams} under its position; lines that do not fit are counted instead of shown.
      */
     void useGenericNotificationStructure(String notificationTitle,
                                          String[] titleParams, String notificationBody, String[] bodyParams,
                                          NT type, User sender, Set<User> watchers, MTC model,
-                                         List<Integer> htmlParams = [], List<Integer> urlParams = []) {
+                                         List<Integer> htmlParams = [], List<Integer> urlParams = [],
+                                         Map<Integer, List<String>> lineParams = [:]) {
         Notification notification = new Notification()
         notification.title = "[BioModels] ${messageSource.getMessage(notificationTitle, titleParams, null)}"
-        notification.body = buildBody(notificationBody, bodyParams, htmlParams, urlParams)
+        notification.body = buildBody(notificationBody, bodyParams, htmlParams, urlParams, lineParams)
         notification.notificationType = type
         notification.sender = sender
         notification.dateCreated = new Date()
@@ -115,33 +117,51 @@ class NotificationService implements InitializingBean {
 
     /**
      * Builds a body to fit in {@link Notification#body}. Escaping makes values longer, and a body that is too long
-     * would not be saved, so nobody would be told. The longest values are shortened until the body fits. HTML
-     * parameters and addresses are left whole, so the body stays too long if nothing else can be shortened. Which
-     * values are addresses depends on their positions only: what a value holds cannot protect it from shortening.
+     * would not be saved, so nobody would be told. Until the body fits, whichever takes the most room is reduced:
+     * a value is shortened, or the last line shown of a value with several lines is left out. HTML parameters and
+     * addresses are left whole, so the body stays too long if nothing else can be reduced. Which values are addresses
+     * depends on their positions only: what a value holds cannot protect it from shortening.
      */
     private String buildBody(final String code, final String[] params, final List<Integer> htmlParams,
-                             final List<Integer> urlParams) {
+                             final List<Integer> urlParams, final Map<Integer, List<String>> lineParams) {
         List<Integer> lengths = params.collect { it?.length() ?: 0 }
+        Map<Integer, Integer> shown = lineParams.collectEntries { Integer i, List<String> lines -> [(i): lines.size()] }
+        List<Integer> safeParams = htmlParams + (lineParams.keySet() as List<Integer>)
         while (true) {
             String[] values = new String[params.length]
             params.eachWithIndex { String param, int i ->
                 values[i] = lengths[i] < (param?.length() ?: 0) ? param.substring(0, lengths[i]) + "\u2026" : param
             }
-            String body = messageSource.getMessage(code, escapeParams(values, htmlParams), null)
+            lineParams.each { Integer i, List<String> lines -> values[i] = joinLines(lines, shown[i]) }
+            String body = messageSource.getMessage(code, escapeParams(values, safeParams), null)
             int excess = body.length() - MAX_BODY_LENGTH
             if (excess <= 0) {
                 return body
             }
             List<Integer> candidates = (0..<params.length).findAll { int i ->
-                lengths[i] > MIN_VALUE_LENGTH && !htmlParams.contains(i) && !urlParams.contains(i)
+                lengths[i] > MIN_VALUE_LENGTH && !safeParams.contains(i) && !urlParams.contains(i)
             }
-            if (!candidates) {
+            Integer longest = candidates ? candidates.max { int i -> NotificationHtml.escape(values[i]).length() } : null
+            Integer list = shown.findAll { it.value > 0 }.keySet().max { Integer i -> values[i].length() }
+            if (list != null &&
+                    (longest == null || values[list].length() >= NotificationHtml.escape(values[longest]).length())) {
+                shown[list] = shown[list] - 1
+            } else if (longest != null) {
+                // one character can take up to six once escaped, so this never cuts much more than needed
+                lengths[longest] = Math.max(MIN_VALUE_LENGTH, lengths[longest] - Math.max(1, excess.intdiv(6)))
+            } else {
                 return body
             }
-            int longest = candidates.max { int i -> NotificationHtml.escape(values[i]).length() }
-            // one character can take up to six once escaped, so this never cuts much more than needed
-            lengths[longest] = Math.max(MIN_VALUE_LENGTH, lengths[longest] - Math.max(1, excess.intdiv(6)))
         }
+    }
+
+    private String joinLines(final List<String> lines, final int shown) {
+        if (shown == lines.size()) {
+            return lines.join("<br/>")
+        }
+        String note = messageSource.getMessage("notification.model.updated.moreChanges",
+                [(lines.size() - shown).toString()] as String[], null)
+        (lines.take(shown) + [note]).join("<br/>")
     }
 
     private static String[] escapeParams(final String[] params, final List<Integer> htmlParams = []) {
@@ -462,8 +482,8 @@ caused by ${ntp?.errors?.toString()}""")
         }.toString()
         logger.debug("People will receive the notification: ${tmp}")
         useGenericNotificationStructure(notifyTitle, [model.name] as String[],
-            notifyBody, [revision.url(), model.name, user.username, updates.join("<br/>"), "${serverURL}/user", serverURL] as String[],
-            NT.VERSION_CREATED, user, recipients, model, [3], [0, 4, 5])
+            notifyBody, [revision.url(), model.name, user.username, null, "${serverURL}/user", serverURL] as String[],
+            NT.VERSION_CREATED, user, recipients, model, [], [0, 4, 5], [3: updates])
     }
 
     void modelSubmitForPublication(def body) {
