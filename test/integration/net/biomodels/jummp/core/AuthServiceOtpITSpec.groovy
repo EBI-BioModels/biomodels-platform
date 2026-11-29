@@ -95,6 +95,11 @@ class AuthServiceOtpITSpec extends IntegrationSpec {
         sent.first().to == "otp-tester@example.com"
         sent.first().subject == "[BioModels] Your Verification Code"
         sent.first().body.contains(otp)
+
+        and: "JBM-839: neither the code box nor the shell around it uses the former colours"
+        sent.first().body.contains("background-color:#F3F4F6")
+        !sent.first().body.contains("#072C55")
+        !sent.first().body.contains("#f0f4fa")
     }
 
     void "a code issued 5 minutes ago is sent again instead of issuing another one"() {

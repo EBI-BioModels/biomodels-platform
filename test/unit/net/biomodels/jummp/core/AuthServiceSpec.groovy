@@ -133,4 +133,20 @@ class AuthServiceSpec extends Specification {
         !result.matched
         result.cause == "OTP mismatch. Try again or request a new one."
     }
+
+    void "the verification code is mailed in a neutral box"() {
+        given:
+        String inner
+        service.mailingService = [wrapHtml: { String body, Map opts -> inner = body; body }]
+        service.userService = [sendEmail: { String to, String body, String subject -> }]
+
+        when:
+        service.emailOTP("Ada", "ada@example.com", "123456")
+
+        then:
+        inner.contains("background-color:#F3F4F6;border-left:4px solid #1F2937;")
+        inner.contains('color:#1F2937;">123456</div>')
+        !inner.contains("#072C55")
+        !inner.contains("#f0f4fa")
+    }
 }

@@ -303,8 +303,8 @@ further support"""
         final String INNER = """
       <p style="margin:0 0 16px;">Dear ${realName},</p>
       <p style="margin:0 0 16px;">We received a request to verify your identity on your BioModels account. Please use the code below to complete your request.</p>
-      <div style="background-color:#f0f4fa;border-left:4px solid #072C55;padding:20px;margin:0 0 20px;text-align:center;border-radius:0 4px 4px 0;">
-        <div style="font-size:36px;font-weight:bold;letter-spacing:8px;color:#072C55;">$OTP</div>
+      <div style="background-color:#F3F4F6;border-left:4px solid #1F2937;padding:20px;margin:0 0 20px;text-align:center;border-radius:0 4px 4px 0;">
+        <div style="font-size:36px;font-weight:bold;letter-spacing:8px;color:#1F2937;">$OTP</div>
       </div>
       <p style="margin:0 0 16px;">This code is valid for <strong>15 minutes</strong>. For your security, do not share it with anyone, including BioModels staff.</p>
       <p style="margin:0 0 16px;">If you did not request this code, please <a href="mailto:${CONTACT}" style="color:#0F5CB1;">contact us</a> immediately, as your account may be at risk.</p>
