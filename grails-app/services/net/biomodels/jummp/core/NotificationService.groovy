@@ -81,11 +81,7 @@ class NotificationService implements InitializingBean {
                                              final String emailSubject, final String emailBody,
                                              final String emailReplyTo = null) {
         mailingService.send([to: emailTo, from: emailFrom, subject: emailSubject,
-                             html: wrapInHtmlTemplate(emailBody), replyTo: emailReplyTo ?: null])
-    }
-
-    private String wrapInHtmlTemplate(String content) {
-        mailingService.wrapHtml(content)
+                             html: mailingService.wrapHtml(emailBody), replyTo: emailReplyTo ?: null])
     }
 
     /**
