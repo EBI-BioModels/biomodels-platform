@@ -31,7 +31,7 @@ A mandatory security rollout went live **04 May 2026**, announced to all users b
 
 **A session waiting for its OTP is anonymous.** After the password check the session already holds the full login, and `session.enabled2FA` stays set until the OTP is verified. `TwoFactorAwareSecurityContextRepository` (the `securityContextRepository` bean in `resources.groovy`) hands such a session an empty context on every request except `/auth/**`, the login POST and the logout, and never saves over the stored login. Do not rely on `VerifyOtpFilters` or the taglib for this: the filter deliberately lets public actions through, and the taglib only hides the header. If a new endpoint has to work with the real user during verification, put it under `/auth/`. Remember-me is switched off (`-rememberMeAuthenticationFilter` on the `/**` chain in `Config.groovy`): its cookie is issued at the password step, so honouring it would bypass the OTP on public pages.
 
-Email templates for this campaign are in `logs/context/` (`email_template.txt`, `email_template.html`). The HTML template uses UF/LSM brand colours: orange `#ED6B21` (accent) and deep navy `#072C55` (header/headings). Use these colours for any future user-facing HTML emails.
+Email templates for this campaign are in `logs/context/` (`email_template.txt`, `email_template.html`). They carry the UF/LSM colours used at the time; do not copy them into new emails, see [HTML template](#html-template).
 
 ## Email Conventions
 
@@ -56,7 +56,20 @@ Rules:
 - Keep subjects concise; put details in the email body
 
 ### HTML template
-Use the standard two-panel HTML layout (orange accent bar + navy header + white body + grey footer). Sender address is `noreply@biomodels.org`. Contact address is `contact@biomodels.org`.
+Build HTML emails with `MailingService.wrapHtml(innerBody, [footerNote: ...])`, which renders the shared shell `grails-app/views/templates/email/_shell.gsp`. Pass only the inner body: the shell adds the header, the funding credit and the funders' logos, so do not repeat them in a body. Sender address is `noreply@biomodels.org`. Contact address is `contact@biomodels.org`.
+
+BioModels is funded and hosted by the Earlham Institute and the University of Florida, so emails use neutral colours that belong to neither (JBM-839):
+
+| Element | Colour |
+|---|---|
+| Top accent bar | `#374151` |
+| Header | white background, `#1F2937` text, `#E5E7EB` divider |
+| Primary button (Accept) | `#374151` background, white text |
+| Secondary button (Decline) | `#E5E7EB` background, `#1F2937` text |
+| Highlight box (verification code) | `#1F2937` text and left border on `#F3F4F6` |
+| Links | `#0F5CB1` |
+
+The footer shows the Earlham logo, then the UF logo, on white. They are small copies served from `images/email/` on the static assets server (see `docs/static-assets-settings.md`).
 
 ## Commands
 
