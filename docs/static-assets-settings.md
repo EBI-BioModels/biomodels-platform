@@ -28,11 +28,11 @@ Without the setting:
   A trailing slash is ignored.
 - The home page and the Acknowledgements page need `images/EARLHAM_logo.png` and `images/UFL_LSM_logo.png`
   (names are case-sensitive). Neither is part of the application.
-- Emails load smaller copies, `images/email/EARLHAM_logo_white.png` (340 x 136 px) and
+- Emails load smaller copies, `images/email/BIOMODELS_logo_white.png` (80 x 80 px, the header), `images/email/EARLHAM_logo_white.png` (340 x 136 px) and
   `images/email/UFL_LSM_logo_white.png` (400 x 160 px). Both need an opaque white background, or they are hard to
   read in dark mode.
 - The setting above does **not** apply to emails. A mail program loads the logos from outside your network, so
   every deployment, a local one included, uses `https://www.biomodels.org/static-assets/images/email/`. Upload the
-  two files there. Without them, emails show only the alternative text.
+  three files there. Without them, emails show only the alternative text.
 - Browsers load most assets directly, so the URL must be reachable by users, and it must use `https` when
   the application does.

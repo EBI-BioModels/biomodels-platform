@@ -1,7 +1,7 @@
 <%--
   Shared HTML shell for transactional BioModels emails.
 
-  Renders a neutral grey accent bar + white header + white body + grey footer with the funding credit,
+  Renders a neutral grey accent bar + white header (the name BioModels and its logo on the right) + white body + grey footer with the funding credit,
   followed by the logos of the funders, used by every HTML email the application sends.
   Callers supply only the inner body.
 
@@ -12,7 +12,7 @@
     footerNote      - raw HTML for the contextual first line of the footer
                       (optional; defaults to the generic "automatically generated" note)
 
-  The logos are small copies made for email, in images/email/ on the production static assets server. Their artwork is dark,
+  The logos (the funders' two, and the BioModels one in the header) are small copies made for email, in images/email/ on the production static assets server. Their artwork is dark,
   and mail clients in dark mode darken the page around an image, so the white background is part of each file. They
   wrap one under the other on narrow screens. Many mail clients block
   images, so the funding credit is written out as text as well.
@@ -25,7 +25,13 @@
   <div style="max-width:620px;margin:0 auto;background-color:#ffffff;border-radius:4px;overflow:hidden;box-shadow:0 2px 6px rgba(0,0,0,0.10);">
     <div style="background-color:#374151;height:5px;"></div>
     <div style="background-color:#ffffff;padding:24px 32px 20px;border-bottom:1px solid #E5E7EB;">
-      <div style="font-size:22px;font-weight:bold;color:#1F2937;letter-spacing:0.5px;">BioModels</div>
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">
+        <tr>
+          <td style="font-size:22px;font-weight:bold;color:#1F2937;letter-spacing:0.5px;vertical-align:middle;">BioModels</td>
+          <td align="right" style="vertical-align:middle;width:56px;"><a href="${siteUrl}" style="text-decoration:none;"><img src="${staticAssetsUrl}/images/email/BIOMODELS_logo_white.png"
+             width="56" height="56" alt="BioModels" style="display:block;border:0;max-width:100%;height:auto;"/></a></td>
+        </tr>
+      </table>
     </div>
     <div style="padding:32px;font-size:15px;line-height:1.7;color:#333333;">
       ${raw(bodyContent ?: '')}

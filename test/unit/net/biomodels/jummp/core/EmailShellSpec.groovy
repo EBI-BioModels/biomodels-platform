@@ -23,7 +23,7 @@ class EmailShellSpec extends Specification {
     void "the funders' logos are shown in order, with alternative text, from the static assets server"() {
         when:
         String html = renderShell()
-        List<String> images = html.findAll(/(?s)<img\s[^>]*>/)
+        List<String> images = html.findAll(/(?s)<img\s[^>]*>/).drop(1)
 
         then:
         images.size() == 2
@@ -33,6 +33,20 @@ class EmailShellSpec extends Specification {
         images[1].contains('alt="University of Florida Laboratory for Systems Medicine"')
         images[0].contains('width="170" height="68"')
         images[1].contains('width="200" height="80"')
+    }
+
+    void "the BioModels logo is on the right of the header, linked to the site"() {
+        when:
+        String html = renderShell()
+        String image = html.findAll(/(?s)<img\s[^>]*>/)[0]
+
+        then:
+        image.contains('src="https://assets.example.org/files/images/email/BIOMODELS_logo_white.png"')
+        image.contains('alt="BioModels"')
+        image.contains('width="56" height="56"')
+        html.indexOf('BioModels</td>') < html.indexOf('BIOMODELS_logo_white.png')
+        html.indexOf('BIOMODELS_logo_white.png') < html.indexOf('padding:32px;font-size:15px')
+        html =~ /(?s)<td align="right"[^>]*><a href="https:\/\/example\.org"[^>]*><img src="[^"]*BIOMODELS_logo_white/
     }
 
     void "a logo keeps its proportions when the screen is narrower than it"() {
@@ -69,8 +83,8 @@ class EmailShellSpec extends Specification {
         then:
         html.contains('background-color:#374151;height:5px;')
         html.contains('background-color:#ffffff;padding:24px 32px 20px;border-bottom:1px solid #E5E7EB;')
-        html.contains('color:#1F2937;letter-spacing:0.5px;">BioModels<')
-        html.indexOf('<img') > html.indexOf('BioModels is funded and hosted by the')
+        html.contains('letter-spacing:0.5px;vertical-align:middle;">BioModels</td>')
+        html.indexOf('EARLHAM_logo_white') > html.indexOf('BioModels is funded and hosted by the')
     }
 
     void "no University of Florida colours, copyright line or single-institution sub-heading remain"() {

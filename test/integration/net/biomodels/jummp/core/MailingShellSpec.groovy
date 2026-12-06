@@ -17,7 +17,8 @@ class MailingShellSpec extends IntegrationSpec {
         html.contains("<p>A body</p>")
         html.contains("A footer note")
         html.contains("BioModels is funded and hosted by the")
-        logos == ["images/email/EARLHAM_logo_white.png", "images/email/UFL_LSM_logo_white.png"]
+        logos == ["images/email/BIOMODELS_logo_white.png", "images/email/EARLHAM_logo_white.png", "images/email/UFL_LSM_logo_white.png"]
+        html.contains('src="https://www.biomodels.org/static-assets/images/email/BIOMODELS_logo_white.png"')
         html.contains('src="https://www.biomodels.org/static-assets/images/email/EARLHAM_logo_white.png"')
         html.contains('src="https://www.biomodels.org/static-assets/images/email/UFL_LSM_logo_white.png"')
         !html.contains("#ED6B21")
