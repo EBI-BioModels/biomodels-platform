@@ -83,7 +83,7 @@ class MailingServiceSpec extends Specification {
     }
 
     @Unroll
-    void "the shell is given the logo location #expected when the setting is '#configured' on #serverURL"() {
+    void "the shell loads the logos from the production server on #serverURL when the setting is '#configured'"() {
         given:
         Map model
         service.groovyPageRenderer = [render: { Map args -> model = args.model; "" }]
@@ -94,12 +94,13 @@ class MailingServiceSpec extends Specification {
         service.wrapHtml("<p>A body</p>")
 
         then:
-        model.staticAssetsUrl == expected
+        model.staticAssetsUrl == "https://www.biomodels.org/static-assets"
 
         where:
-        serverURL                         | configured                          | expected
-        "http://localhost:8080/biomodels" | "https://assets.example.org/files/" | "https://assets.example.org/files"
-        "http://localhost:8080/biomodels" | ""                                  | "https://www.biomodels.org/static-assets"
-        "https://test.biomodels.org"      | ""                                  | "https://test.biomodels.org/static-assets"
+        serverURL                         | configured
+        "http://localhost:8080/biomodels" | "http://localhost:2010/"
+        "http://localhost:8080/biomodels" | "https://assets.example.org/files/"
+        "http://localhost:8080/biomodels" | ""
+        "https://test.biomodels.org"      | ""
     }
 }

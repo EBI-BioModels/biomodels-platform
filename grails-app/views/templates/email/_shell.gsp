@@ -12,7 +12,7 @@
     footerNote      - raw HTML for the contextual first line of the footer
                       (optional; defaults to the generic "automatically generated" note)
 
-  The logos are small copies made for email, in images/email/ on the static assets server. Their artwork is dark,
+  The logos are small copies made for email, in images/email/ on the production static assets server. Their artwork is dark,
   and mail clients in dark mode darken the page around an image, so the white background is part of each file. They
   wrap one under the other on narrow screens. Many mail clients block
   images, so the funding credit is written out as text as well.

@@ -22,7 +22,7 @@ package net.biomodels.jummp.core
 
 import groovy.json.JsonBuilder
 import groovy.json.JsonSlurper
-import net.biomodels.jummp.CommonController
+import net.biomodels.jummp.core.constants.BioModels
 import net.biomodels.jummp.utils.EmailUtils
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
@@ -57,6 +57,12 @@ class MailingService {
     def groovyPageRenderer
 
     /**
+     * Where the logos in emails are loaded from. A mail program reads them from outside the network of this
+     * application, so it is always the public production address, whatever this deployment serves its pages from.
+     */
+    static final String EMAIL_STATIC_ASSETS_URL = BioModels.BM_ROOT_URL + "/static-assets"
+
+    /**
      * Wrap inner body HTML in the shared BioModels email shell
      * (header, white body, and a footer with the funding credit and the funders' logos).
      *
@@ -69,8 +75,7 @@ class MailingService {
         groovyPageRenderer.render(template: "/templates/email/shell", model: [
                 bodyContent    : bodyContent,
                 rootUrl        : config.grails.serverURL ?: "https://www.biomodels.org",
-                staticAssetsUrl: CommonController.resolveStaticAssetsURL(
-                        config.jummp.web.staticAssets.server, config.grails.serverURL),
+                staticAssetsUrl: EMAIL_STATIC_ASSETS_URL,
                 footerNote     : opts.footerNote ?: null,
         ]).toString()
     }

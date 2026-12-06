@@ -69,7 +69,7 @@ BioModels is funded and hosted by the Earlham Institute and the University of Fl
 | Highlight box (verification code) | `#1F2937` text and left border on `#F3F4F6` |
 | Links | `#0F5CB1` |
 
-The footer shows the Earlham logo, then the UF logo, on white. They are small copies with an opaque white background (for dark mode), served from `images/email/` on the static assets server (see `docs/static-assets-settings.md`).
+The footer shows the Earlham logo, then the UF logo, on white. They are small copies with an opaque white background (for dark mode), always loaded from `https://www.biomodels.org/static-assets/images/email/`, whatever `jummp.web.staticAssets.server` says, so that they also show in emails sent by a local server (see `docs/static-assets-settings.md`).
 
 ## Commands
 
