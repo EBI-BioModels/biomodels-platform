@@ -356,8 +356,8 @@ ${role.name}] into the database due to ${cDWI.errors.toString()}.""")
       <p style="margin:0 0 16px;">${inviterName} has invited you to contribute to a BioModels submission as a <strong>${roleName}</strong>.</p>
       <p style="margin:0 0 16px;">Please indicate whether you would like to accept or decline this invitation:</p>
       <p style="margin:0 0 24px;">
-        <a href="${acceptURL}" style="display:inline-block;background-color:#007c82;color:#ffffff;padding:10px 24px;border-radius:4px;text-decoration:none;font-weight:bold;margin-right:12px;">Accept</a>
-        <a href="${rejectURL}" style="display:inline-block;background-color:#cccccc;color:#333333;padding:10px 24px;border-radius:4px;text-decoration:none;font-weight:bold;">Decline</a>
+        <a href="${acceptURL}" style="display:inline-block;background-color:#374151;color:#ffffff;padding:10px 24px;border-radius:4px;text-decoration:none;font-weight:bold;margin-right:12px;">Accept</a>
+        <a href="${rejectURL}" style="display:inline-block;background-color:#ffffff;color:#1F2937;border:1px solid #6B7280;padding:9px 23px;border-radius:4px;text-decoration:none;font-weight:bold;">Decline</a>
       </p>
       <p style="margin:0 0 8px;font-size:13px;color:#666666;">Buttons not working? Copy and paste the links below into your browser:</p>
       <p style="margin:0 0 4px;font-size:13px;">Accept: <a href="${acceptURL}" style="color:#0F5CB1;">${acceptURL}</a></p>

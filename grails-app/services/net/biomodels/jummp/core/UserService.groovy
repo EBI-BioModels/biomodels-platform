@@ -567,7 +567,7 @@ Cannot persist the user data ${origUser.id} into the database due to ${origUser.
             String footerNote = """You are receiving this email because an account was created for you on
       <a href="${webURL}" style="color:#0F5CB1;">BioModels</a>, a repository of mathematical models of biological processes.
       This is an automatically generated email &mdash; replies are not monitored."""
-            String emailBody = mailingService.wrapHtml(INNER, [footerNote: footerNote, showMaintainer: true])
+            String emailBody = mailingService.wrapHtml(INNER, [footerNote: footerNote])
             String fromRecipient = grailsApplication.config.jummp.security.registration.email.sender as String
             mailingService.send([to: recipient, from: fromRecipient, subject: emailSubject,
                                  html: emailBody, bcc: bccRecipients ?: null])

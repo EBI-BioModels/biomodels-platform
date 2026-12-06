@@ -175,7 +175,7 @@ $username (${requester.person.userRealName}) when issuing a new access token. Th
       <p style="margin:0 0 16px;">If you need any assistance, please contact us asap.</p>
       <p style="margin:0 0 16px;">Best regards,<br/>The BioModels Team</p>"""
         final String SUBJECT = "[BioModels] Access Token Expiration"
-        userService.sendEmail(atm.user, mailingService.wrapHtml(INNER, [showMaintainer: true]), SUBJECT)
+        userService.sendEmail(atm.user, mailingService.wrapHtml(INNER), SUBJECT)
     }
 
     private void remindByEmail(final AuthTokenManager atm) {
@@ -188,7 +188,7 @@ $username (${requester.person.userRealName}) when issuing a new access token. Th
       <p style="margin:0 0 16px;">If you need any assistance, please contact us asap.</p>
       <p style="margin:0 0 16px;">Best regards,<br/>The BioModels Team</p>"""
         final String SUBJECT = "[BioModels] Access Token Expiring Soon"
-        userService.sendEmail(atm.user, mailingService.wrapHtml(INNER, [showMaintainer: true]), SUBJECT)
+        userService.sendEmail(atm.user, mailingService.wrapHtml(INNER), SUBJECT)
     }
 
     private void confirmByEmail(final User requester, final String username, final String endingToken) {
@@ -200,7 +200,7 @@ $username (${requester.person.userRealName}) when issuing a new access token. Th
       <p style="margin:0 0 16px;">If you didn't request it or you run into problems, please contact us asap.</p>
       <p style="margin:0 0 16px;">Thank you,<br/>The BioModels Team</p>"""
         final String SUBJECT = "[BioModels] An access token has been issued to your account"
-        userService.sendEmail(requester, mailingService.wrapHtml(INNER, [showMaintainer: true]), SUBJECT)
+        userService.sendEmail(requester, mailingService.wrapHtml(INNER), SUBJECT)
     }
 
     private void sendReminderEmail(final AuthTokenManager account) {
